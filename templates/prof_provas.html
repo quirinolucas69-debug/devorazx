@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block title %}Provas — {{ curso.titulo }}{% endblock %}
+{% block extra_css %}
+<style>
+.page-header { padding: 28px 0 24px; border-bottom: 1px solid rgba(0,85,255,.1); margin-bottom: 28px; }
+.page-header h1 { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; letter-spacing: .05em; }
+.form-card { background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: var(--radius-lg); padding: 28px; margin-bottom: 28px; }
+.form-card h3 { font-size: 1rem; font-weight: 600; margin-bottom: 20px; }
+.questao-bloco {
+  background: rgba(0,8,32,.5); border: 1px solid rgba(0,85,255,.18);
+  border-radius: var(--radius-md); padding: 20px; margin-bottom: 14px;
+  position: relative;
+}
+.questao-bloco h4 { font-size: .72rem; color: var(--blue-light); text-transform: uppercase; letter-spacing: .1em; margin-bottom: 14px; font-weight: 700; }
+.alts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.correta-select { display: flex; gap: 8px; flex-wrap: wrap; }
+.correta-opt {
+  padding: 7px 16px; border-radius: 8px; border: 1px solid rgba(255,255,255,.1);
+  background: none; color: var(--text-muted); font-family: inherit; font-size: .82rem;
+  cursor: pointer; transition: all .15s; font-weight: 600; letter-spacing: .06em;
+}
+.correta-opt.sel { border-color: var(--green); background: rgba(0,217,126,.1); color: var(--green); }
+.add-btn {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 12px 20px; border-radius: var(--radius-md); width: 100%;
+  border: 1px dashed rgba(0,85,255,.3); background: none;
+  color: var(--blue-light); font-family: inherit; font-size: .88rem;
+  cursor: pointer; transition: background .2s;
+}
+.add-btn:hover { background: rgba(0,85,255,.06); }
+.prova-existente {
+  padding: 16px 20px; border-bottom: 1px solid rgba(255,255,255,.05);
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+}
+.prova-existente:last-child { border-bottom: none; }
+@media(max-width:600px) { .alts-grid { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+{% block content %}
+<div class="page-header anim">
+  <a href="/professor/dashboard" style="font-size:.82rem;color:var(--blue-light);text-decoration:none;">← Painel</a>
+  <h1>Provas — {{ curso.titulo }}</h1>
+</div>
+
+{% if provas %}
+<p class="section-label anim">Provas criadas</p>
+<div class="glass anim anim-1" style="margin-bottom:28px;overflow:hidden;border-radius:var(--radius-lg);">
+  {% for p in provas %}
+  <div class="prova-existente">
+    <div>
+      <div style="font-weight:600;font-size:.92rem;">{{ p.titulo }}</div>
+      <div style="font-size:.76rem;color:var(--text-muted);">{{ p.descricao or 'Sem descrição' }}</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span style="font-size:.74rem;color:var(--text-dim);">{{ p.criado_em[:10] }}</span>
+      <a href="/prova/{{ p.id }}" class="btn-sm" style="font-size:.75rem;padding:5px 12px;border-radius:8px;background:rgba(0,85,255,.1);border:1px solid rgba(0,85,255,.25);color:var(--blue-light);text-decoration:none;white-space:nowrap;">👁 Testar</a>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="form-card anim anim-2">
+  <h3>➕ Criar nova prova</h3>
+  <form method="POST" id="prova-form">
+    <div class="form-group">
+      <label>Título da prova</label>
+      <input type="text" name="titulo" placeholder="Ex: Avaliação Final — Módulo 1" required>
+    </div>
+    <div class="form-group">
+      <label>Descrição <span style="color:var(--text-dim);font-size:.74rem;">(opcional)</span></label>
+      <input type="text" name="descricao" placeholder="Instruções para os alunos">
+    </div>
+
+    <p class="section-label" style="margin:22px 0 14px;">Questões</p>
+    <div id="questoes-container">
+      <div class="questao-bloco">
+        <h4>Questão 1</h4>
+        <div class="form-group">
+          <label>Enunciado</label>
+          <input type="text" name="enunciado[]" placeholder="Digite a pergunta…" required>
+        </div>
+        <div class="alts-grid">
+          <div class="form-group"><label>Alternativa A</label><input type="text" name="alt_a[]" placeholder="Opção A" required></div>
+          <div class="form-group"><label>Alternativa B</label><input type="text" name="alt_b[]" placeholder="Opção B" required></div>
+          <div class="form-group"><label>Alternativa C</label><input type="text" name="alt_c[]" placeholder="Opção C" required></div>
+          <div class="form-group"><label>Alternativa D</label><input type="text" name="alt_d[]" placeholder="Opção D" required></div>
+        </div>
+        <label style="margin-bottom:9px;">Resposta correta</label>
+        <div class="correta-select">
+          <button type="button" class="correta-opt" onclick="selCorreta(this,'a',0)">A</button>
+          <button type="button" class="correta-opt" onclick="selCorreta(this,'b',0)">B</button>
+          <button type="button" class="correta-opt" onclick="selCorreta(this,'c',0)">C</button>
+          <button type="button" class="correta-opt" onclick="selCorreta(this,'d',0)">D</button>
+          <input type="hidden" name="correta[]" class="correta-hidden" value="">
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="add-btn" onclick="addQuestao()" style="margin:12px 0;">+ Adicionar questão</button>
+
+    <div style="margin-top:8px;">
+      <button type="submit" class="btn-primary" onclick="return validar()">Criar prova</button>
+    </div>
+  </form>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+let total = 1;
+function addQuestao() {
+  total++;
+  const c = document.getElementById('questoes-container');
+  const d = document.createElement('div');
+  d.className = 'questao-bloco';
+  d.innerHTML = `
+    <h4>Questão ${total}</h4>
+    <div class="form-group"><label>Enunciado</label><input type="text" name="enunciado[]" placeholder="Digite a pergunta…" required></div>
+    <div class="alts-grid">
+      <div class="form-group"><label>Alternativa A</label><input type="text" name="alt_a[]" placeholder="Opção A" required></div>
+      <div class="form-group"><label>Alternativa B</label><input type="text" name="alt_b[]" placeholder="Opção B" required></div>
+      <div class="form-group"><label>Alternativa C</label><input type="text" name="alt_c[]" placeholder="Opção C" required></div>
+      <div class="form-group"><label>Alternativa D</label><input type="text" name="alt_d[]" placeholder="Opção D" required></div>
+    </div>
+    <label style="margin-bottom:9px;">Resposta correta</label>
+    <div class="correta-select">
+      ${['a','b','c','d'].map(l=>`<button type="button" class="correta-opt" onclick="selCorreta(this,'${l}',${total-1})">${l.toUpperCase()}</button>`).join('')}
+      <input type="hidden" name="correta[]" class="correta-hidden" value="">
+    </div>
+  `;
+  c.appendChild(d);
+  d.scrollIntoView({behavior:'smooth',block:'center'});
+}
+function selCorreta(btn, letra, idx) {
+  btn.closest('.questao-bloco').querySelectorAll('.correta-opt').forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel');
+  btn.closest('.questao-bloco').querySelector('.correta-hidden').value = letra;
+}
+function validar() {
+  for (const h of document.querySelectorAll('.correta-hidden')) {
+    if (!h.value) { alert('Selecione a resposta correta em todas as questões!'); return false; }
+  }
+  return true;
+}
+</script>
+{% endblock %}

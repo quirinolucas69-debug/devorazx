@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+{% block title %}Meu Painel — Devora{% endblock %}
+{% block extra_css %}
+<style>
+.dash-grid { display: grid; grid-template-columns: 1fr 310px; gap: 24px; margin-top: 32px; }
+.dash-main { display: flex; flex-direction: column; gap: 22px; }
+.dash-side { display: flex; flex-direction: column; gap: 18px; }
+
+/* Welcome */
+.welcome-bar {
+  padding: 28px 32px; border-radius: var(--radius-xl);
+  background: linear-gradient(135deg, rgba(0,55,200,0.2), rgba(0,8,50,0.55));
+  border: 1px solid rgba(0,85,255,0.25);
+  display: flex; align-items: center; justify-content: space-between;
+  position: relative; overflow: hidden;
+}
+.welcome-bar::before {
+  content: ''; position: absolute; top: -40px; right: -40px;
+  width: 200px; height: 200px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(0,85,255,0.1), transparent);
+  pointer-events: none;
+}
+.welcome-bar h1 { font-family: 'Bebas Neue', sans-serif; font-size: 2.1rem; letter-spacing: 0.05em; margin-bottom: 6px; }
+.welcome-bar p { color: var(--text-muted); font-size: 0.88rem; }
+.welcome-emoji { font-size: 3.2rem; filter: drop-shadow(0 4px 12px rgba(0,85,255,.3)); }
+
+/* Curso card */
+.curso-card {
+  background: var(--glass-bg); border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg); padding: 22px;
+  text-decoration: none; color: var(--text);
+  display: block; transition: border-color 0.22s, transform 0.22s, box-shadow 0.22s;
+  margin-bottom: 12px;
+  position: relative; overflow: hidden;
+}
+.curso-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(77,159,255,.2), transparent);
+}
+.curso-card:hover { border-color: rgba(0,85,255,0.5); transform: translateY(-3px); box-shadow: 0 12px 32px rgba(0,60,220,.15); }
+.curso-card-header { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+.curso-card-icon { font-size: 1.8rem; }
+.curso-card-info h3 { font-size: 1rem; font-weight: 600; margin-bottom: 3px; }
+.curso-card-info span { font-size: 0.76rem; color: var(--text-muted); }
+.pct-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 7px; }
+.pct-text { font-size: 0.76rem; color: var(--text-muted); }
+.pct-num { font-size: 0.76rem; color: var(--blue-light); font-weight: 600; }
+.curso-card-footer { display: flex; gap: 10px; margin-top: 14px; align-items: center; justify-content: space-between; }
+
+.concluido-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 10px; border-radius: 100px; font-size: 0.7rem; font-weight: 600;
+  background: rgba(0,217,126,0.1); border: 1px solid rgba(0,217,126,0.22); color: var(--green);
+}
+
+/* Side widgets */
+.side-widget {
+  background: var(--glass-bg); border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg); padding: 20px;
+}
+.widget-title {
+  font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.12em;
+  color: var(--text-muted); margin-bottom: 16px; font-weight: 600;
+}
+
+.msg-item { padding: 11px 0; border-bottom: 1px solid rgba(255,255,255,0.04); }
+.msg-item:last-child { border-bottom: none; }
+.msg-de { font-size: 0.72rem; color: var(--blue-light); margin-bottom: 3px; font-weight: 500; }
+.msg-assunto { font-size: 0.86rem; font-weight: 500; margin-bottom: 3px; }
+.msg-data { font-size: 0.7rem; color: var(--text-dim); }
+
+.prova-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.04); gap: 12px;
+}
+.prova-item:last-child { border-bottom: none; }
+.prova-titulo { font-size: 0.86rem; font-weight: 500; margin-bottom: 3px; }
+.prova-curso { font-size: 0.72rem; color: var(--text-muted); }
+
+/* Section header */
+.section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+
+@media(max-width: 900px) { .dash-grid { grid-template-columns: 1fr; } }
+@media(max-width: 580px) { .welcome-emoji { display: none; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dash-grid anim">
+
+  <div class="dash-main">
+    <!-- Welcome -->
+    <div class="welcome-bar">
+      <div>
+        <h1>Olá, {{ session.user_nome.split()[0] }}! 👋</h1>
+        <p>Continue de onde parou — você está no caminho certo.</p>
+      </div>
+      <div class="welcome-emoji">🎯</div>
+    </div>
+
+    <!-- Meus Cursos -->
+    <div>
+      <div class="section-header">
+        <p class="section-label" style="margin:0;">Meus cursos</p>
+        <a href="/cursos" style="font-size:.78rem;color:var(--blue-light);text-decoration:none;">+ Explorar →</a>
+      </div>
+      {% if matriculas %}
+        {% for m in matriculas %}
+        {% set pct = ((m.aulas_feitas / m.total_aulas * 100) | int) if m.total_aulas else 0 %}
+        <a href="/curso/{{ m.id }}/aulas" class="curso-card">
+          <div class="curso-card-header">
+            <div class="curso-card-icon" style="width:44px;height:44px;border-radius:10px;overflow:hidden;border:1px solid rgba(0,85,255,.18);background:rgba(0,85,255,.08);display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0;">
+              {% if m.cover_img %}
+                <img src="/covers/{{ m.cover_img }}" alt="{{ m.titulo }}" style="width:100%;height:100%;object-fit:cover;">
+              {% else %}
+                {{ m.icone }}
+              {% endif %}
+            </div>
+            <div class="curso-card-info" style="flex:1;">
+              <h3>{{ m.titulo }}</h3>
+              <span>{{ m.tag }} · {{ m.nivel }}</span>
+            </div>
+            {% if m.concluido %}
+              <div class="concluido-badge">✓ Concluído</div>
+            {% endif %}
+          </div>
+          <div class="pct-row">
+            <span class="pct-text">{{ m.aulas_feitas }}/{{ m.total_aulas }} aulas</span>
+            <span class="pct-num">{{ pct }}%</span>
+          </div>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar-fill" style="width:{{ pct }}%"></div>
+          </div>
+          <div class="curso-card-footer">
+            <span style="font-size:.8rem;color:var(--text-muted);">
+              {% if pct == 100 %}Curso finalizado ✓{% elif pct == 0 %}Começar agora →{% else %}Continuar →{% endif %}
+            </span>
+            {% if m.concluido %}
+              <a href="/diploma/{{ m.id }}" class="btn-primary btn-sm" onclick="event.stopPropagation()">🎓 Diploma</a>
+            {% endif %}
+          </div>
+        </a>
+        {% endfor %}
+      {% else %}
+        <div class="glass" style="padding:32px;text-align:center;color:var(--text-muted);">
+          <p style="font-size:2rem;margin-bottom:10px;">📚</p>
+          <p style="margin-bottom:16px;font-size:.9rem;">Você ainda não está matriculado em nenhum curso.</p>
+          <a href="/cursos" class="btn-primary btn-sm">Explorar cursos</a>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Provas pendentes -->
+    {% if provas_pendentes %}
+    <div class="glass" style="padding:20px;">
+      <p class="section-label" style="margin-bottom:14px;">⚡ Provas disponíveis</p>
+      {% for p in provas_pendentes %}
+      <div class="prova-item">
+        <div>
+          <div class="prova-titulo">{{ p.titulo }}</div>
+          <div class="prova-curso">{{ p.curso_titulo }}</div>
+        </div>
+        <a href="/prova/{{ p.id }}" class="btn-primary btn-sm" style="flex-shrink:0;">Fazer prova</a>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- SIDEBAR -->
+  <div class="dash-side">
+    <!-- Mensagens -->
+    <div class="side-widget">
+      <p class="widget-title">📬 Mensagens</p>
+      {% if mensagens %}
+        {% for m in mensagens %}
+        <div class="msg-item">
+          <div class="msg-de">{{ m.de_nome }}</div>
+          <div class="msg-assunto">{{ m.assunto or 'Sem assunto' }}</div>
+          <div class="msg-data">{{ m.enviada_em[:10] }}</div>
+        </div>
+        {% endfor %}
+        <a href="/mensagens" style="font-size:.78rem;color:var(--blue-light);text-decoration:none;display:block;margin-top:12px;">Ver todas →</a>
+      {% else %}
+        <p style="font-size:.82rem;color:var(--text-muted);">Nenhuma mensagem.</p>
+      {% endif %}
+    </div>
+
+    <!-- Diplomas -->
+    <div class="side-widget">
+      <p class="widget-title">🏅 Diplomas</p>
+      {% set tem_diploma = namespace(v=false) %}
+      {% for m in matriculas %}
+        {% if m.concluido %}
+          {% set tem_diploma.v = true %}
+          <div style="margin-bottom:12px;">
+            <div style="font-size:.86rem;font-weight:500;margin-bottom:6px;">{{ m.titulo }}</div>
+            <a href="/diploma/{{ m.id }}" class="btn-primary btn-sm" style="display:inline-flex;">Ver diploma →</a>
+          </div>
+        {% endif %}
+      {% endfor %}
+      {% if not tem_diploma.v %}
+        <p style="font-size:.82rem;color:var(--text-muted);line-height:1.6;">Conclua um curso para receber seu diploma digital.</p>
+      {% endif %}
+    </div>
+
+    <!-- Atalhos -->
+    <div class="side-widget">
+      <p class="widget-title">🔗 Atalhos</p>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <a href="/cursos" class="btn-ghost btn-sm" style="justify-content:center;">📚 Explorar cursos</a>
+        <a href="/mensagens" class="btn-ghost btn-sm" style="justify-content:center;">💬 Mensagens</a>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

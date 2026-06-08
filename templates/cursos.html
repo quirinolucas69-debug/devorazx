@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Cursos — Devora{% endblock %}
+{% block extra_css %}
+<style>
+.cursos-header { padding: 52px 0 44px; }
+.cursos-header h1 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(2.4rem, 5vw, 3.8rem); letter-spacing: .04em; margin-bottom: 10px; }
+.cursos-header p { color: var(--text-muted); font-size: .95rem; font-weight: 300; max-width: 480px; }
+
+.filter-bar { display: flex; gap: 8px; margin-bottom: 36px; flex-wrap: wrap; }
+.filter-btn { padding: 7px 18px; border-radius: 100px; font-size: .8rem; font-weight: 500; cursor: pointer; border: 1px solid rgba(0,85,255,.2); background: rgba(0,85,255,.06); color: var(--text-muted); transition: all .2s; letter-spacing: .03em; }
+.filter-btn:hover, .filter-btn.active { background: var(--blue-dim); border-color: rgba(0,85,255,.45); color: var(--text); }
+
+.cursos-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.curso-card-hours { display: flex; align-items: center; gap: 5px; font-size: .74rem; color: var(--text-dim); }
+
+@media(max-width:900px) { .cursos-grid { grid-template-columns: 1fr 1fr; } }
+@media(max-width:580px) { .cursos-grid { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+{% block content %}
+<div class="cursos-header anim">
+  <p class="section-label">Catálogo</p>
+  <h1>TODOS OS CURSOS</h1>
+  <p>Explore trilhas de aprendizado estruturadas por profissionais. Do básico ao avançado.</p>
+</div>
+
+<div class="filter-bar anim anim-1" id="filter-bar">
+  <button class="filter-btn active" onclick="filtrar(this,'')">Todos</button>
+  <button class="filter-btn" onclick="filtrar(this,'Front-end')">Front-end</button>
+  <button class="filter-btn" onclick="filtrar(this,'Back-end')">Back-end</button>
+  <button class="filter-btn" onclick="filtrar(this,'Iniciante')">Iniciante</button>
+  <button class="filter-btn" onclick="filtrar(this,'Intermediário')">Intermediário</button>
+</div>
+
+<div class="cursos-grid anim anim-2" id="cursos-grid">
+  {% for c in cursos %}
+  <a href="/curso/{{ c.id }}" class="card" data-tag="{{ c.tag }}" data-nivel="{{ c.nivel }}">
+    {% if c.cover_img %}
+      <div style="width:100%;height:140px;border-radius:var(--radius-md);overflow:hidden;margin-bottom:14px;background:rgba(0,85,255,.06);">
+        <img src="/covers/{{ c.cover_img }}"
+             alt="{{ c.titulo }}"
+             style="width:100%;height:100%;object-fit:cover;display:block;"
+             onerror="this.parentElement.innerHTML='<div style=\'height:140px;display:flex;align-items:center;justify-content:center;font-size:2rem;\'>{{ c.icone }}</div>'">
+      </div>
+    {% else %}
+      <div class="card-icon">{{ c.icone }}</div>
+    {% endif %}
+    <div class="card-tag">{{ c.tag }}</div>
+    <h3>{{ c.titulo }}</h3>
+    <p>{{ c.descricao }}</p>
+    <div class="card-footer">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="badge badge-{{ c.nivel | lower | replace('á','a') | replace('é','e') | replace('ê','e') | replace('ó','o') | replace('â','a') | replace('ú','u') | replace(' ','') }}">{{ c.nivel }}</span>
+        <span class="curso-card-hours">⏱ {{ c.horas }}h</span>
+      </div>
+      <div class="card-arrow">→</div>
+    </div>
+  </a>
+  {% else %}
+  <div class="glass" style="padding:40px;text-align:center;color:var(--text-muted);grid-column:1/-1;">
+    <p style="font-size:2rem;margin-bottom:12px;">📚</p>
+    <p>Nenhum curso disponível no momento.</p>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+function filtrar(btn, filtro) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('#cursos-grid .card').forEach(card => {
+    const tag = card.dataset.tag || '';
+    const nivel = card.dataset.nivel || '';
+    if (!filtro || tag.includes(filtro) || nivel.includes(filtro)) {
+      card.style.display = '';
+    } else {
+      card.style.display = 'none';
+    }
+  });
+}
+</script>
+{% endblock %}

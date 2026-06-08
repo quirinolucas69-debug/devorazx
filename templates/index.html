@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+{% block title %}Devora — Aprenda. Evolua. Domine.{% endblock %}
+{% block extra_css %}
+<style>
+/* ── HERO ───────────────────────────── */
+.hero { padding: 88px 0 64px; max-width: 720px; }
+
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 9px;
+  padding: 6px 16px; border-radius: 100px;
+  border: 1px solid rgba(0,85,255,0.3);
+  background: rgba(0,85,255,0.1);
+  font-size: 0.72rem; font-weight: 600; letter-spacing: 0.1em;
+  color: var(--blue-light); text-transform: uppercase; margin-bottom: 28px;
+}
+.hero-badge-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--blue-light); box-shadow: 0 0 8px var(--blue-light);
+  animation: blink 2s ease-in-out infinite;
+}
+
+.hero h1 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(3.8rem, 9.5vw, 7.2rem);
+  line-height: 0.91; letter-spacing: 0.03em; margin-bottom: 24px;
+}
+.hero h1 .accent { color: var(--blue-light); }
+.hero h1 .accent2 { color: rgba(255,255,255,0.32); }
+
+.hero > p {
+  font-size: 1.08rem; line-height: 1.78; color: var(--text-muted);
+  max-width: 500px; margin-bottom: 40px; font-weight: 300;
+}
+.hero-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+
+/* ── STATS ──────────────────────────── */
+.stats-bar {
+  display: flex; overflow: hidden; margin: 0 0 64px;
+}
+.stat { flex: 1; padding: 22px 28px; border-right: 1px solid rgba(0,85,255,0.1); }
+.stat:last-child { border-right: none; }
+.stat-number {
+  font-family: 'Bebas Neue', sans-serif; font-size: 2.2rem;
+  letter-spacing: 0.04em; line-height: 1; margin-bottom: 5px;
+}
+.stat-number .hi { color: var(--blue-light); }
+.stat-label { font-size: 0.74rem; color: var(--text-dim); font-weight: 400; letter-spacing: 0.02em; }
+
+/* ── CARDS GRID ─────────────────────── */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px; margin-bottom: 72px;
+}
+
+/* ── FEATURES ───────────────────────── */
+.features-section { margin-bottom: 72px; }
+.features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 32px; }
+.feature-card {
+  background: var(--glass-bg); border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg); padding: 24px;
+  backdrop-filter: blur(14px);
+}
+.feature-icon {
+  width: 40px; height: 40px; border-radius: 10px;
+  background: var(--blue-dim); border: 1px solid rgba(0,85,255,0.18);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem; margin-bottom: 14px;
+}
+.feature-title { font-size: 0.95rem; font-weight: 600; margin-bottom: 7px; }
+.feature-desc { font-size: 0.82rem; color: var(--text-muted); line-height: 1.65; font-weight: 300; }
+
+/* ── CTA ────────────────────────────── */
+.cta-section {
+  text-align: center; padding: 60px 40px; margin-bottom: 20px;
+  border-radius: var(--radius-xl);
+  background: linear-gradient(135deg, rgba(0,55,200,0.18), rgba(0,8,60,0.45));
+  border: 1px solid rgba(0,85,255,0.22);
+  position: relative; overflow: hidden;
+}
+.cta-section::before {
+  content: ''; position: absolute; top: -60px; left: 50%; transform: translateX(-50%);
+  width: 400px; height: 200px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(0,85,255,0.15), transparent);
+  pointer-events: none;
+}
+.cta-section h2 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(2rem, 4.5vw, 3.2rem); letter-spacing: 0.04em; margin-bottom: 14px;
+}
+.cta-section p { color: var(--text-muted); margin-bottom: 30px; max-width: 420px; margin-left: auto; margin-right: auto; }
+
+/* ── RESPONSIVE ─────────────────────── */
+@media(max-width: 900px) {
+  .cards-grid, .features-grid { grid-template-columns: 1fr 1fr; }
+}
+@media(max-width: 640px) {
+  .cards-grid, .features-grid { grid-template-columns: 1fr; }
+  .stats-bar { flex-direction: column; }
+  .stat { border-right: none; border-bottom: 1px solid rgba(0,85,255,0.1); }
+  .stat:last-child { border-bottom: none; }
+  .hero { padding: 56px 0 40px; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge anim">
+    <span class="hero-badge-dot"></span>
+    Plataforma de Ensino Digital
+  </div>
+  <h1 class="anim anim-1">
+    APRENDA.<br>
+    <span class="accent">EVOLUA.</span><br>
+    <span class="accent2">DOMINE.</span>
+  </h1>
+  <p class="anim anim-2">
+    Na Devora, você desenvolve habilidades reais com cursos práticos, avaliações inteligentes e suporte contínuo. Do zero ao avançado, no seu ritmo.
+  </p>
+  <div class="hero-actions anim anim-3">
+    <a href="/cursos" class="btn-primary">Explorar cursos →</a>
+    <a href="/cadastro" class="btn-ghost">Criar conta grátis</a>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="glass stats-bar anim anim-3">
+  <div class="stat">
+    <div class="stat-number">{{ stats.alunos }}<span class="hi">+</span></div>
+    <div class="stat-label">Alunos ativos</div>
+  </div>
+  <div class="stat">
+    <div class="stat-number">{{ stats.cursos }}<span class="hi">+</span></div>
+    <div class="stat-label">Cursos disponíveis</div>
+  </div>
+  <div class="stat">
+    <div class="stat-number">{{ stats.satisfacao }}</div>
+    <div class="stat-label">Taxa de satisfação</div>
+  </div>
+  <div class="stat">
+    <div class="stat-number">{{ stats.suporte }}</div>
+    <div class="stat-label">Suporte</div>
+  </div>
+</div>
+
+<!-- TRILHAS -->
+<p class="section-label anim anim-4">Trilhas em destaque</p>
+<div class="cards-grid anim anim-5">
+  {% for c in cursos %}
+  <a href="/curso/{{ c.id }}" class="card">
+    {% if c.cover_img %}
+      <div style="width:100%;height:140px;border-radius:var(--radius-md);overflow:hidden;margin-bottom:14px;">
+        <img src="/covers/{{ c.cover_img }}" alt="{{ c.titulo }}" style="width:100%;height:100%;object-fit:cover;">
+      </div>
+    {% else %}
+      <div class="card-icon">{{ c.icone }}</div>
+    {% endif %}
+    <div class="card-tag">{{ c.tag }}</div>
+    <h3>{{ c.titulo }}</h3>
+    <p>{{ c.descricao }}</p>
+    <div class="card-footer">
+      <div>
+        <span class="badge badge-{{ c.nivel | lower | replace('á','a') | replace('é','e') | replace('ê','e') | replace('ó','o') | replace('â','a') | replace('ú','u') | replace(' ','') }}">{{ c.nivel }}</span>
+        <span class="card-meta" style="margin-left:8px;">{{ c.horas }}h</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        {% if c.pago %}
+          <span style="font-size:.7rem;font-weight:700;padding:2px 9px;border-radius:100px;background:rgba(0,85,255,.15);border:1px solid rgba(0,85,255,.3);color:var(--blue-light);">R$ {{ "%.2f"|format(c.preco)|replace(".",",") }}</span>
+        {% else %}
+          <span style="font-size:.7rem;font-weight:700;padding:2px 9px;border-radius:100px;background:rgba(0,217,126,.1);border:1px solid rgba(0,217,126,.25);color:rgba(0,217,126,.9);">GRÁTIS</span>
+        {% endif %}
+        <div class="card-arrow">→</div>
+      </div>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+
+<!-- FEATURES -->
+<section class="features-section anim">
+  <p class="section-label">Por que a Devora?</p>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">📡</div>
+      <div class="feature-title">Aprendizado adaptativo</div>
+      <div class="feature-desc">Sistema de progresso que identifica aulas concluídas e direciona você para o próximo conteúdo automaticamente.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📝</div>
+      <div class="feature-title">Avaliações inteligentes</div>
+      <div class="feature-desc">Provas com correção automática, feedback imediato e nota calculada com precisão por questão respondida.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🏅</div>
+      <div class="feature-title">Certificação digital</div>
+      <div class="feature-desc">Diploma gerado automaticamente ao atingir nota e frequência mínimas. Pronto para imprimir ou salvar em PDF.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">👨‍🏫</div>
+      <div class="feature-title">Painel do professor</div>
+      <div class="feature-desc">Lançamento de presença, criação de provas dinâmicas, visualização de desempenho e envio de mensagens.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">💬</div>
+      <div class="feature-title">Mensagens diretas</div>
+      <div class="feature-desc">Comunicação interna entre professores e alunos com caixa de mensagens organizada e notificações.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">⚙️</div>
+      <div class="feature-title">Gestão completa</div>
+      <div class="feature-desc">Painel administrativo com criação de cursos, módulos, aulas e provas em tempo real via interface visual.</div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<div class="cta-section anim">
+  <h2>PRONTO PARA <span style="color:var(--blue-light)">COMEÇAR?</span></h2>
+  <p>Junte-se a alunos que já estão evoluindo na Devora. Cadastro gratuito, sem compromisso.</p>
+  <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+    <a href="/cadastro" class="btn-primary">Criar conta grátis</a>
+    <a href="/cursos" class="btn-ghost">Ver cursos</a>
+  </div>
+</div>
+{% endblock %}

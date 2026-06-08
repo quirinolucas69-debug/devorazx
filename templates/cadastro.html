@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Cadastro — Devora{% endblock %}
+{% block extra_css %}
+<style>
+.reg-wrap { max-width: 480px; margin: 52px auto; }
+.reg-header { text-align: center; margin-bottom: 36px; }
+.reg-header .section-label { justify-content: center; }
+.reg-card { background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: var(--radius-xl); padding: 36px; backdrop-filter: blur(16px); position: relative; overflow: hidden; }
+.reg-card::before { content:''; position:absolute; top:0; left:0; right:0; height:1px; background:linear-gradient(90deg,transparent,rgba(77,159,255,.3),transparent); }
+.row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.terms { font-size: .78rem; color: var(--text-muted); text-align: center; margin-top: 14px; line-height: 1.6; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="reg-wrap anim">
+  <div class="reg-header">
+    <p class="section-label">Cadastro</p>
+    <h1 class="section-title">CRIAR CONTA</h1>
+    <p style="color:var(--text-muted);font-size:.92rem;font-weight:300;">Acesso gratuito. Sem cartão de crédito.</p>
+  </div>
+
+  <div class="reg-card">
+    {% if erro %}
+    <div class="alert alert-error">✕ {{ erro }}</div>
+    {% endif %}
+
+    <form method="POST" action="/cadastro">
+      <div class="form-group">
+        <label for="nome">Nome completo</label>
+        <input type="text" id="nome" name="nome" placeholder="João da Silva" required autocomplete="name">
+      </div>
+      <div class="form-group">
+        <label for="email">E-mail</label>
+        <input type="email" id="email" name="email" placeholder="joao@email.com" required autocomplete="email">
+      </div>
+      <div class="form-group">
+        <label for="senha">Senha <span style="color:var(--text-dim);font-size:.72rem;">(mín. 6 caracteres)</span></label>
+        <input type="password" id="senha" name="senha" placeholder="••••••••" required minlength="6" autocomplete="new-password">
+      </div>
+      <button type="submit" class="btn-primary" style="width:100%;padding:13px;font-size:.95rem;font-weight:600;border-radius:12px;margin-top:4px;">
+        Criar conta grátis →
+      </button>
+    </form>
+
+    <p class="terms">
+      Ao criar uma conta você concorda com os<br>
+      termos de uso da plataforma Devora.
+    </p>
+  </div>
+
+  <p style="text-align:center;margin-top:24px;font-size:.84rem;color:var(--text-dim);">
+    Já tem conta? <a href="/login" style="color:var(--blue-light);text-decoration:none;font-weight:500;">Entrar</a>
+  </p>
+</div>
+{% endblock %}

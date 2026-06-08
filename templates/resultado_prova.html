@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Resultado — Devora{% endblock %}
+{% block extra_css %}
+<style>
+.resultado-wrap { max-width: 560px; margin: 60px auto; text-align: center; }
+
+.resultado-orb {
+  width: 140px; height: 140px; border-radius: 50%; margin: 0 auto 28px;
+  display: flex; align-items: center; justify-content: center; font-size: 4rem;
+  position: relative;
+}
+.resultado-orb.aprovado {
+  background: radial-gradient(circle, rgba(0,217,126,.15), rgba(0,217,126,.03));
+  border: 2px solid rgba(0,217,126,.3);
+  box-shadow: 0 0 60px rgba(0,217,126,.2);
+}
+.resultado-orb.reprovado {
+  background: radial-gradient(circle, rgba(255,61,106,.12), rgba(255,61,106,.02));
+  border: 2px solid rgba(255,61,106,.25);
+  box-shadow: 0 0 40px rgba(255,61,106,.15);
+}
+
+.nota-big {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 8rem; line-height: 1;
+  letter-spacing: -.02em;
+  margin: 0 0 6px;
+}
+.nota-big.aprovado { color: var(--green); text-shadow: 0 0 40px rgba(0,217,126,.4); }
+.nota-big.reprovado { color: var(--red); }
+
+.resultado-sub { font-size: 1.05rem; color: var(--text-muted); margin-bottom: 36px; }
+.resultado-sub strong.ok { color: var(--green); }
+.resultado-sub strong.fail { color: var(--red); }
+
+.resultado-card {
+  background: var(--glass-bg); border: 1px solid var(--glass-border);
+  border-radius: var(--radius-xl); padding: 28px; margin-bottom: 24px; text-align: left;
+}
+.resultado-card h3 {
+  font-family: 'Bebas Neue', sans-serif; font-size: 1.2rem; letter-spacing: .05em;
+  margin-bottom: 18px; color: var(--text-muted);
+}
+.info-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 11px 0; border-bottom: 1px solid rgba(255,255,255,.05);
+  font-size: .88rem;
+}
+.info-row:last-child { border-bottom: none; }
+.info-row span:first-child { color: var(--text-muted); }
+.info-row span:last-child { font-weight: 500; }
+
+.btn-group { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+/* Confetti dots for approved */
+@keyframes confettiDrop {
+  0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(120px) rotate(360deg); opacity: 0; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="resultado-wrap anim">
+  <div class="resultado-orb {{ 'aprovado' if tentativa.nota >= prova.nota_minima else 'reprovado' }}">
+    {{ '🏆' if tentativa.nota >= prova.nota_minima else '📚' }}
+  </div>
+
+  <div class="nota-big {{ 'aprovado' if tentativa.nota >= prova.nota_minima else 'reprovado' }}">
+    {{ tentativa.nota }}
+  </div>
+
+  {% if tentativa.nota >= prova.nota_minima %}
+    <p class="resultado-sub">Parabéns! Você foi <strong class="ok">aprovado</strong> com nota <strong class="ok">{{ tentativa.nota }}/10</strong></p>
+  {% else %}
+    <p class="resultado-sub">Continue estudando! Você precisa de <strong class="fail">{{ prova.nota_minima }}</strong> para passar.</p>
+  {% endif %}
+
+  <div class="resultado-card">
+    <h3>RESUMO DA AVALIAÇÃO</h3>
+    <div class="info-row">
+      <span>Prova</span><span>{{ prova.titulo }}</span>
+    </div>
+    <div class="info-row">
+      <span>Curso</span><span>{{ prova.curso_titulo }}</span>
+    </div>
+    <div class="info-row">
+      <span>Nota obtida</span>
+      <span style="color:{{ 'var(--green)' if tentativa.nota >= prova.nota_minima else 'var(--red)' }};font-size:1.1rem;">
+        {{ tentativa.nota }}/10
+      </span>
+    </div>
+    <div class="info-row">
+      <span>Nota mínima</span><span>{{ prova.nota_minima }}/10</span>
+    </div>
+    <div class="info-row">
+      <span>Situação</span>
+      <span style="color:{{ 'var(--green)' if tentativa.nota >= prova.nota_minima else 'var(--red)' }}">
+        {{ '✓ Aprovado' if tentativa.nota >= prova.nota_minima else '✗ Reprovado' }}
+      </span>
+    </div>
+    <div class="info-row">
+      <span>Data</span><span>{{ tentativa.data[:10] }}</span>
+    </div>
+  </div>
+
+  <div class="btn-group">
+    <a href="/aluno/dashboard" class="btn-ghost">Meu painel</a>
+    {% if concluido %}
+      <a href="/diploma/{{ prova.curso_id }}" class="btn-primary">🎓 Ver diploma</a>
+    {% elif tentativa.nota >= prova.nota_minima %}
+      <a href="/curso/{{ prova.curso_id }}/aulas" class="btn-primary">Continuar curso →</a>
+    {% else %}
+      <a href="/curso/{{ prova.curso_id }}/aulas" class="btn-primary">Estudar mais →</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

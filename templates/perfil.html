@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+{% block title %}Meu Perfil — Devora{% endblock %}
+{% block extra_css %}
+<style>
+.perfil-grid { display: grid; grid-template-columns: 280px 1fr; gap: 22px; margin-top: 8px; }
+.perfil-card {
+  background: rgba(255,108,47,.04); border: 1px solid rgba(255,108,47,.12);
+  border-radius: 16px; padding: 28px; text-align: center; height: fit-content;
+  position: sticky; top: 80px;
+}
+.avatar-wrap { position: relative; width: 96px; height: 96px; margin: 0 auto 16px; cursor:pointer; }
+.avatar { width: 96px; height: 96px; border-radius: 50%; background: rgba(255,108,47,.1); border: 2px solid rgba(255,108,47,.25); object-fit: cover; display: block; }
+.avatar-ph { width: 96px; height: 96px; border-radius: 50%; background: rgba(255,108,47,.1); border: 2px solid rgba(255,108,47,.2); display: flex; align-items: center; justify-content: center; font-size: 2.4rem; margin: 0 auto; }
+.avatar-edit-btn { position: absolute; bottom: 0; right: 0; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg); display: flex; align-items: center; justify-content: center; font-size: .75rem; }
+.perfil-nome { font-family: 'Bebas Neue', sans-serif; font-size: 1.4rem; letter-spacing: .05em; margin-bottom: 4px; }
+.perfil-role { font-size: .62rem; text-transform: uppercase; letter-spacing: .14em; padding: 3px 10px; border-radius: 100px; display: inline-block; background: rgba(255,108,47,.12); border: 1px solid rgba(255,108,47,.22); color: var(--accent); margin-bottom: 12px; }
+.perfil-form { background: rgba(255,108,47,.03); border: 1px solid rgba(255,108,47,.1); border-radius: 16px; padding: 26px; }
+.stat-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-top: 16px; }
+.mini-stat { text-align: center; padding: 12px 8px; background: rgba(255,108,47,.04); border: 1px solid rgba(255,108,47,.1); border-radius: 10px; }
+.mini-n { font-family: 'Bebas Neue', sans-serif; font-size: 1.5rem; color: var(--accent); line-height: 1; }
+.mini-l { font-size: .58rem; text-transform: uppercase; letter-spacing: .08em; color: var(--text-dim); margin-top: 2px; }
+@media(max-width:720px){ .perfil-grid{grid-template-columns:1fr;} .perfil-card{position:static;} }
+</style>
+{% endblock %}
+{% block content %}
+<p class="section-label anim">Conta</p>
+<form method="POST" action="/perfil" enctype="multipart/form-data">
+<div class="perfil-grid">
+  <div class="perfil-card anim">
+    <div class="avatar-wrap" onclick="document.getElementById('foto-input').click()" title="Trocar foto">
+      {% if u.foto %}
+        <img class="avatar" src="/covers/{{ u.foto }}" alt="foto" id="avatar-preview">
+      {% else %}
+        <div class="avatar-ph" id="avatar-ph-el">{{ u.nome[0].upper() }}</div>
+      {% endif %}
+      <div class="avatar-edit-btn">✏</div>
+    </div>
+    <input type="file" id="foto-input" name="foto" accept="image/*" style="display:none" onchange="previewFoto(this)">
+    <div class="perfil-nome">{{ u.nome }}</div>
+    <div class="perfil-role">{{ u.tipo }}</div>
+    {% if u.bio %}<div style="font-size:.82rem;color:var(--text-muted);line-height:1.5;">{{ u.bio }}</div>{% endif %}
+    {% if u.telefone %}<div style="font-size:.78rem;color:var(--text-dim);margin-top:8px;">📞 {{ u.telefone }}</div>{% endif %}
+    <div style="font-size:.75rem;color:var(--text-dim);margin-top:8px;">{{ u.email }}</div>
+    {% if session.get('user_tipo') == 'aluno' %}
+    <div class="stat-row">
+      <div class="mini-stat"><div class="mini-n" id="stat-mat">—</div><div class="mini-l">Cursos</div></div>
+      <div class="mini-stat"><div class="mini-n" id="stat-conc">—</div><div class="mini-l">Concluídos</div></div>
+      <div class="mini-stat"><div class="mini-n" id="stat-freq">—</div><div class="mini-l">Freq.</div></div>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="perfil-form anim anim-1">
+    <h2 style="font-family:'Bebas Neue',sans-serif;font-size:1.3rem;letter-spacing:.04em;color:rgba(255,200,150,.8);margin-bottom:20px;">Editar Perfil</h2>
+    <div class="form-group">
+      <label>Nome completo</label>
+      <input type="text" name="nome" value="{{ u.nome }}" required>
+    </div>
+    <div class="form-group">
+      <label>Biografia</label>
+      <textarea name="bio" placeholder="Conte um pouco sobre você...">{{ u.bio or '' }}</textarea>
+    </div>
+    <div class="form-group">
+      <label>Telefone</label>
+      <input type="text" name="telefone" value="{{ u.telefone or '' }}" placeholder="(11) 9 0000-0000">
+    </div>
+    <div class="form-group">
+      <label>E-mail (não editável)</label>
+      <input type="email" value="{{ u.email }}" disabled style="opacity:.4;cursor:not-allowed;">
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <button type="submit" class="btn-primary">💾 Salvar</button>
+      {% if session.get('user_tipo') == 'aluno' %}
+      <button type="button" class="btn-ghost" onclick="openModal('modalSenha')">🔑 Trocar senha</button>
+      {% endif %}
+    </div>
+
+    {% if session.get('user_tipo') == 'aluno' %}
+    <div style="margin-top:26px;padding-top:18px;border-top:1px solid rgba(255,108,47,.08);">
+      <p class="section-label">Histórico de avaliações</p>
+      <div id="historico-provas" style="color:var(--text-dim);font-size:.8rem;">Carregando...</div>
+    </div>
+    <div style="margin-top:20px;padding-top:18px;border-top:1px solid rgba(255,108,47,.08);">
+      <p class="section-label">Frequência por curso</p>
+      <div id="frequencia-lista" style="color:var(--text-dim);font-size:.8rem;">Carregando...</div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+</form>
+
+<div class="modal-overlay" id="modalSenha">
+  <div class="modal-box">
+    <div class="modal-hd">
+      <div class="modal-title">Solicitar Troca de Senha</div>
+      <button class="modal-close" onclick="closeModal('modalSenha')">✕</button>
+    </div>
+    <div class="form-group">
+      <label>Nova senha desejada</label>
+      <input type="password" id="nova-senha" placeholder="Mínimo 6 caracteres">
+    </div>
+    <div class="form-group">
+      <label>Confirmar senha</label>
+      <input type="password" id="conf-senha" placeholder="Repita a senha">
+    </div>
+    <small style="font-size:.75rem;color:var(--text-dim);display:block;margin-bottom:8px;">A solicitação será enviada para aprovação do admin.</small>
+    <div class="modal-ft">
+      <button class="btn-ghost" onclick="closeModal('modalSenha')">Cancelar</button>
+      <button class="btn-primary" onclick="solicitarSenha()">🔑 Enviar</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function previewFoto(input) {
+  const file = input.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const old = document.getElementById('avatar-preview') || document.getElementById('avatar-ph-el');
+    const img = document.createElement('img');
+    img.className = 'avatar'; img.id = 'avatar-preview'; img.src = e.target.result; img.alt = 'foto';
+    old.replaceWith(img);
+  };
+  reader.readAsDataURL(file);
+}
+
+function solicitarSenha() {
+  const nova = document.getElementById('nova-senha').value.trim();
+  const conf = document.getElementById('conf-senha').value.trim();
+  if (nova.length < 6) { showToast('Senha mínima: 6 caracteres.', 'error'); return; }
+  if (nova !== conf)   { showToast('As senhas não conferem.', 'error'); return; }
+  fetch('/aluno/solicitar-senha', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({nova_senha: nova})
+  }).then(r=>r.json()).then(res => {
+    if (res.ok) { showToast('Solicitação enviada!'); closeModal('modalSenha'); }
+    else showToast(res.erro||'Erro.','error');
+  });
+}
+
+{% if session.get('user_tipo') == 'aluno' %}
+fetch('/aluno/historico-provas').then(r=>r.json()).then(res=>{
+  const el = document.getElementById('historico-provas');
+  const tent = res.tentativas||[];
+  if (!tent.length){el.textContent='Nenhuma avaliação ainda.';return;}
+  el.innerHTML = '<table style="border-radius:10px;overflow:hidden;"><thead><tr><th>Prova</th><th>Curso</th><th>Nota</th><th>Data</th></tr></thead><tbody>'+
+    tent.map(t=>{
+      const cor=t.nota>=(t.nota_minima||7)?'#00c864':'#ff7070';
+      return `<tr><td>${t.prova_titulo}</td><td style="color:var(--text-dim);font-size:.78rem">${t.curso_titulo}</td><td><strong style="color:${cor}">${t.nota}</strong></td><td style="color:var(--text-dim);font-size:.75rem">${(t.data||'').slice(0,10)}</td></tr>`;
+    }).join('')+'</tbody></table>';
+});
+fetch('/aluno/frequencia').then(r=>r.json()).then(res=>{
+  const el=document.getElementById('frequencia-lista');
+  const freq=res.frequencia||[];
+  if(!freq.length){el.textContent='Sem dados de frequência.';return;}
+  let pcts=freq.map(f=>f.pct||0);
+  document.getElementById('stat-mat').textContent=freq.length;
+  document.getElementById('stat-conc').textContent=pcts.filter(p=>p>=75).length;
+  document.getElementById('stat-freq').textContent=Math.round(pcts.reduce((a,b)=>a+b,0)/(pcts.length||1))+'%';
+  el.innerHTML=freq.map(f=>{
+    const pct=f.pct||0, cor=pct>=75?'#00c864':pct>=50?'#ffb347':'#ff7070';
+    return `<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.04);">
+      <span style="font-size:1.1rem">${f.icone||'📚'}</span>
+      <div style="flex:1;min-width:0;">
+        <div style="font-size:.84rem;color:rgba(255,230,210,.8)">${f.titulo}</div>
+        <div style="height:4px;background:rgba(255,255,255,.06);border-radius:2px;margin-top:6px;"><div style="height:100%;width:${Math.min(pct,100)}%;background:${cor};border-radius:2px;"></div></div>
+      </div>
+      <span style="font-size:.82rem;font-weight:700;color:${cor};flex-shrink:0;">${pct}%</span>
+    </div>`;
+  }).join('');
+});
+{% endif %}
+</script>
+{% endblock %}

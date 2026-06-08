@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+{% block title %}{{ aula.titulo }} — Devora{% endblock %}
+{% block extra_css %}
+<style>
+/* Override page max-width for aula */
+.page { max-width: 100%; padding: 0 24px; }
+
+.aula-layout {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 0;
+  min-height: calc(100vh - 100px);
+  margin-top: 20px;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-card);
+}
+
+/* ── SIDEBAR ─────────────────── */
+.aula-sidebar {
+  background: rgba(0,4,16,0.75);
+  border-right: 1px solid rgba(0,85,255,0.12);
+  display: flex; flex-direction: column;
+  position: sticky; top: 0;
+  height: calc(100vh - 100px);
+  overflow-y: auto;
+}
+.sidebar-top {
+  padding: 20px 18px 14px;
+  border-bottom: 1px solid rgba(0,85,255,0.1);
+  flex-shrink: 0;
+}
+.sidebar-curso-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.05rem; letter-spacing: 0.06em;
+  margin-bottom: 10px; line-height: 1.2;
+}
+.prog-info { font-size: 0.74rem; color: var(--text-muted); margin-bottom: 8px; }
+.prog-bar-sm { height: 3px; background: rgba(255,255,255,0.06); border-radius: 100px; overflow: hidden; }
+.prog-bar-sm-fill { height: 100%; background: linear-gradient(90deg, var(--blue), var(--blue-light)); border-radius: 100px; transition: width .8s ease; }
+
+.sidebar-scroll { overflow-y: auto; flex: 1; padding-bottom: 16px; }
+
+.modulo-titulo {
+  padding: 12px 18px 6px;
+  font-size: 0.66rem; text-transform: uppercase;
+  letter-spacing: 0.12em; color: var(--blue-light);
+  font-weight: 600; margin-top: 6px;
+}
+.aula-nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 18px; font-size: 0.83rem; color: var(--text-muted);
+  text-decoration: none; transition: background 0.15s, color 0.15s;
+  border-left: 3px solid transparent;
+}
+.aula-nav-item:hover { background: rgba(0,85,255,0.07); color: var(--text); }
+.aula-nav-item.ativa {
+  background: rgba(0,85,255,0.12); color: var(--text);
+  border-left-color: var(--blue-light);
+}
+.aula-check {
+  width: 18px; height: 18px; border-radius: 50%; flex-shrink: 0;
+  border: 1.5px solid rgba(255,255,255,0.18);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.58rem;
+}
+.aula-check.done { background: rgba(0,217,126,0.15); border-color: var(--green); color: var(--green); }
+.aula-check.current { background: var(--blue-dim); border-color: var(--blue-light); color: var(--blue-light); }
+
+/* ── CONTENT ─────────────────── */
+.aula-content {
+  padding: 36px 44px;
+  overflow-y: auto;
+  background: rgba(0,6,20,0.5);
+}
+.aula-breadcrumb {
+  font-size: 0.75rem; color: var(--text-muted); margin-bottom: 18px;
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+}
+.aula-breadcrumb a { color: var(--blue-light); text-decoration: none; }
+.aula-breadcrumb a:hover { text-decoration: underline; }
+.aula-breadcrumb-sep { color: var(--text-dim); }
+
+.aula-titulo {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 2.4rem; letter-spacing: 0.05em; margin-bottom: 8px; line-height: 1.1;
+}
+.aula-meta {
+  display: flex; align-items: center; gap: 14px;
+  font-size: 0.78rem; color: var(--text-muted); margin-bottom: 30px;
+}
+.aula-meta-item { display: flex; align-items: center; gap: 5px; }
+
+.video-wrap {
+  position: relative; padding-top: 56.25%;
+  border-radius: var(--radius-lg); overflow: hidden;
+  margin-bottom: 36px; background: #000;
+  border: 1px solid rgba(0,85,255,0.18);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+}
+.video-wrap iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
+
+/* Rich content */
+.aula-body { font-size: 0.95rem; line-height: 1.88; color: rgba(240,244,255,0.8); }
+.aula-body h2 { font-family: 'Bebas Neue', sans-serif; font-size: 1.7rem; letter-spacing: 0.04em; margin: 32px 0 14px; color: var(--text); }
+.aula-body h3 { font-size: 1rem; font-weight: 600; margin: 22px 0 10px; color: var(--blue-light); }
+.aula-body p { margin-bottom: 16px; }
+.aula-body ul, .aula-body ol { margin: 0 0 16px 24px; }
+.aula-body li { margin-bottom: 7px; }
+.aula-body pre {
+  background: rgba(0,8,32,0.85); border: 1px solid rgba(0,85,255,0.18);
+  border-radius: var(--radius-md); padding: 20px 22px; overflow-x: auto; margin: 18px 0;
+  position: relative;
+}
+.aula-body pre::before {
+  content: 'código'; position: absolute; top: 8px; right: 12px;
+  font-size: 0.6rem; letter-spacing: 0.08em; text-transform: uppercase;
+  color: rgba(0,85,255,0.4);
+}
+.aula-body code { font-family: 'JetBrains Mono', monospace; font-size: 0.86rem; color: #7ecfff; }
+.aula-body pre code { color: #a8d8ff; background: none; padding: 0; font-size: 0.88rem; line-height: 1.7; }
+.aula-body strong { color: var(--text); font-weight: 600; }
+.aula-body a { color: var(--blue-light); text-decoration: underline; }
+
+/* Nav buttons */
+.aula-nav-btns {
+  display: flex; gap: 12px; margin-top: 48px; padding-top: 28px;
+  border-top: 1px solid rgba(0,85,255,0.1);
+  align-items: center; justify-content: space-between; flex-wrap: wrap;
+}
+
+/* Mobile */
+@media(max-width: 900px) {
+  .page { padding: 0 12px; }
+  .aula-layout { grid-template-columns: 1fr; }
+  .aula-sidebar { position: static; height: auto; max-height: 260px; }
+  .aula-content { padding: 22px 18px; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="aula-layout anim">
+
+  <!-- SIDEBAR -->
+  <div class="aula-sidebar">
+    <div class="sidebar-top">
+      <div class="sidebar-curso-title">{{ curso.titulo }}</div>
+      <div class="prog-info">{{ feitas }}/{{ total }} aulas · {{ pct }}%</div>
+      <div class="prog-bar-sm">
+        <div class="prog-bar-sm-fill" style="width:{{ pct }}%"></div>
+      </div>
+    </div>
+    <div class="sidebar-scroll">
+      {% for item in nav %}
+      <div class="modulo-titulo">{{ item.modulo.titulo }}</div>
+      {% for a in item.aulas %}
+      <a href="/curso/{{ curso.id }}/aula/{{ a.id }}"
+         class="aula-nav-item {{ 'ativa' if a.id == aula.id else '' }}">
+        <div class="aula-check {{ 'done' if a.id in assistidas and a.id != aula.id else ('current' if a.id == aula.id else '') }}">
+          {% if a.id in assistidas and a.id != aula.id %}✓
+          {% elif a.id == aula.id %}▶{% endif %}
+        </div>
+        <span>{{ a.titulo }}</span>
+      </a>
+      {% endfor %}
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- CONTEÚDO -->
+  <div class="aula-content">
+    <div class="aula-breadcrumb">
+      <a href="/cursos">Cursos</a>
+      <span class="aula-breadcrumb-sep">/</span>
+      <a href="/curso/{{ curso.id }}">{{ curso.titulo }}</a>
+      <span class="aula-breadcrumb-sep">/</span>
+      <span>{{ aula.titulo }}</span>
+    </div>
+
+    <h1 class="aula-titulo">{{ aula.titulo }}</h1>
+
+    <div class="aula-meta">
+      <div class="aula-meta-item">📁 {{ modulo.titulo }}</div>
+      <div class="aula-meta-item">⏱ {{ aula.duracao_min }} min</div>
+      {% if aula.video_url %}<div class="aula-meta-item">▶ Vídeo disponível</div>{% endif %}
+    </div>
+
+    {% if aula.video_url %}
+    <div class="video-wrap">
+      <iframe src="{{ aula.video_url }}"
+              allowfullscreen
+              loading="lazy"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture">
+      </iframe>
+    </div>
+    {% endif %}
+
+    <div class="aula-body">
+      {{ aula.conteudo_html | safe }}
+    </div>
+
+    <div class="aula-nav-btns">
+      {% if prev_id %}
+        <a href="/curso/{{ curso.id }}/aula/{{ prev_id }}" class="btn-ghost">← Aula anterior</a>
+      {% else %}
+        <a href="/curso/{{ curso.id }}" class="btn-ghost">← Voltar ao curso</a>
+      {% endif %}
+      {% if next_id %}
+        <a href="/curso/{{ curso.id }}/aula/{{ next_id }}" class="btn-primary">Próxima aula →</a>
+      {% else %}
+        <a href="/curso/{{ curso.id }}" class="btn-primary" style="background:var(--green);box-shadow:0 0 24px rgba(0,217,126,.3);">✅ Módulo concluído</a>
+      {% endif %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}

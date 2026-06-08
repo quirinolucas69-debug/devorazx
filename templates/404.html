@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}404 — Devora{% endblock %}
+{% block content %}
+<div style="text-align:center;padding:100px 20px;" class="anim">
+  <div style="font-family:'Bebas Neue',sans-serif;font-size:clamp(6rem,18vw,10rem);letter-spacing:.08em;color:rgba(0,85,255,.15);line-height:1;margin-bottom:8px;">404</div>
+  <h2 style="font-family:'Bebas Neue',sans-serif;font-size:1.8rem;letter-spacing:.06em;margin-bottom:12px;">PÁGINA NÃO ENCONTRADA</h2>
+  <p style="color:var(--text-muted);max-width:360px;margin:0 auto 32px;font-size:.92rem;line-height:1.7;">O conteúdo que você procura não existe ou foi movido para outro endereço.</p>
+  <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+    <a href="/" class="btn-primary">← Ir para início</a>
+    <a href="/cursos" class="btn-ghost">Ver cursos</a>
+  </div>
+</div>
+{% endblock %}

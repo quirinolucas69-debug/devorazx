@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Devora — Entrar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    #devora-loader {
+      position: fixed; inset: 0; z-index: 9999; background: #000208;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      transition: opacity 0.5s ease, visibility 0.5s ease;
+    }
+    #devora-loader.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .loader-wordmark { font-family: 'Bebas Neue', sans-serif; font-size: clamp(4rem,10vw,7rem); letter-spacing: .18em; color: white; position: relative; overflow: hidden; }
+    .loader-wordmark .accent { color: #4d9fff; }
+    .loader-wordmark::after { content:''; position:absolute; top:0; left:-100%; width:60%; height:100%; background:linear-gradient(90deg,transparent,rgba(77,159,255,.15),transparent); animation:shimmer 1.6s ease infinite; }
+    @keyframes shimmer { to { left: 200%; } }
+    .loader-tagline { font-size: .78rem; letter-spacing: .22em; text-transform: uppercase; color: rgba(210,225,255,.4); margin-top: 10px; }
+    .loader-bar-track { width: 180px; height: 2px; background: rgba(255,255,255,.06); border-radius: 100px; margin-top: 40px; overflow: hidden; }
+    .loader-bar-fill { height: 100%; width: 0%; background: #4d9fff; border-radius: 100px; animation: loadBar 1.1s cubic-bezier(.4,0,.2,1) .1s forwards; }
+    @keyframes loadBar { 0%{width:0%} 60%{width:80%} 85%{width:92%} 100%{width:100%} }
+    body { min-height:100vh; background:#000410; font-family:'DM Sans',sans-serif; color:white; display:flex; align-items:center; justify-content:center; -webkit-font-smoothing:antialiased; }
+    .bg { position:fixed; inset:0; z-index:0; background:radial-gradient(ellipse 80% 60% at 50% -10%,rgba(0,70,255,.28) 0%,transparent 65%),radial-gradient(ellipse 40% 50% at 90% 80%,rgba(0,40,180,.15) 0%,transparent 60%),linear-gradient(180deg,#000820 0%,#000208 100%); }
+    .bg-grid { position:fixed; inset:0; z-index:0; background-image:linear-gradient(rgba(0,85,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(0,85,255,.05) 1px,transparent 1px); background-size:52px 52px; }
+    .wrap { position:relative; z-index:1; text-align:center; padding:24px; width:100%; max-width:420px; }
+    .logo { font-family:'Bebas Neue',sans-serif; font-size:3.4rem; letter-spacing:.14em; margin-bottom:6px; animation:fadeUp .5s ease both; }
+    .logo span { color:#4d9fff; }
+    .tagline { font-size:.8rem; color:rgba(255,255,255,.32); font-weight:300; margin-bottom:52px; letter-spacing:.08em; animation:fadeUp .5s .1s ease both; }
+    .options { display:flex; flex-direction:column; gap:14px; animation:fadeUp .5s .2s ease both; }
+    .opt { display:flex; align-items:center; gap:18px; padding:20px 24px; border-radius:16px; background:rgba(0,8,28,.55); border:1px solid rgba(0,85,255,.22); text-decoration:none; color:white; backdrop-filter:blur(16px); transition:border-color .22s,background .22s,transform .22s; position:relative; overflow:hidden; }
+    .opt::before { content:''; position:absolute; top:0; left:0; right:0; height:1px; background:linear-gradient(90deg,transparent,rgba(77,159,255,.25),transparent); }
+    .opt:hover { border-color:rgba(0,85,255,.55); background:rgba(0,55,200,.12); transform:translateY(-2px); }
+    .opt-icon { width:52px; height:52px; border-radius:14px; flex-shrink:0; background:rgba(0,85,255,.1); border:1px solid rgba(0,85,255,.2); display:flex; align-items:center; justify-content:center; overflow:hidden; font-size:1.5rem; }
+    .opt-icon img { width:100%; height:100%; object-fit:cover; border-radius:10px; }
+    .opt-info { text-align:left; flex:1; }
+    .opt-info strong { display:block; font-size:1rem; font-weight:600; margin-bottom:4px; }
+    .opt-info span { font-size:.78rem; color:rgba(255,255,255,.38); font-weight:300; }
+    .opt-arrow { width:28px; height:28px; border-radius:8px; background:rgba(0,85,255,.1); border:1px solid rgba(0,85,255,.18); display:flex; align-items:center; justify-content:center; font-size:.8rem; color:rgba(77,159,255,.6); transition:background .2s,color .2s; }
+    .opt:hover .opt-arrow { background:rgba(0,85,255,.25); color:#4d9fff; }
+    .divider { display:flex; align-items:center; gap:14px; margin:2px 0; color:rgba(255,255,255,.18); font-size:.75rem; }
+    .divider::before,.divider::after { content:''; flex:1; height:1px; background:rgba(255,255,255,.07); }
+    .cadastro-link { margin-top:32px; font-size:.84rem; color:rgba(255,255,255,.3); animation:fadeUp .5s .35s ease both; }
+    .cadastro-link a { color:#4d9fff; text-decoration:none; font-weight:500; }
+    .admin-link { margin-top:10px; font-size:.76rem; animation:fadeUp .5s .4s ease both; }
+    .admin-link a { color:rgba(255,255,255,.22); text-decoration:none; }
+    .admin-link a:hover { color:rgba(255,255,255,.45); }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:none} }
+  </style>
+</head>
+<body>
+<div id="devora-loader">
+  <div class="loader-wordmark">DEV<span class="accent">ORA</span></div>
+  <div class="loader-tagline">Aprenda &nbsp;·&nbsp; Evolua &nbsp;·&nbsp; Domine</div>
+  <div class="loader-bar-track"><div class="loader-bar-fill"></div></div>
+</div>
+<div class="bg"></div>
+<div class="bg-grid"></div>
+<div class="wrap">
+  <div class="logo">DEV<span>ORA</span></div>
+  <p class="tagline">Aprenda &nbsp;·&nbsp; Evolua &nbsp;·&nbsp; Domine</p>
+  <div class="options">
+    <a href="/login/aluno" class="opt">
+      <div class="opt-icon">
+        <img src="/static/img/aluno.png" alt="Aluno"
+             onerror="this.style.display='none';this.parentElement.textContent='🎓'">
+      </div>
+      <div class="opt-info">
+        <strong>Sou Aluno</strong>
+        <span>Acesse seus cursos, provas e diplomas</span>
+      </div>
+      <div class="opt-arrow">→</div>
+    </a>
+    <div class="divider">ou</div>
+    <a href="/login/professor" class="opt">
+      <div class="opt-icon">
+        <img src="/static/img/professor.png" alt="Professor"
+             onerror="this.style.display='none';this.parentElement.textContent='👨‍🏫'">
+      </div>
+      <div class="opt-info">
+        <strong>Sou Professor</strong>
+        <span>Gerencie turmas, presenças e conteúdos</span>
+      </div>
+      <div class="opt-arrow">→</div>
+    </a>
+  </div>
+  <p class="cadastro-link">Não tem conta? <a href="/cadastro">Cadastre-se grátis</a></p>
+  <p class="admin-link"><a href="/login/admin">Acesso administrativo</a></p>
+</div>
+<script>
+  (function() {
+    const loader = document.getElementById('devora-loader');
+    if (sessionStorage.getItem('devora_loaded')) {
+      loader.style.display = 'none';
+    } else {
+      window.addEventListener('load', () => {
+        setTimeout(() => {
+          loader.classList.add('hidden');
+          sessionStorage.setItem('devora_loaded', '1');
+        }, 1150);
+      });
+    }
+  })();
+</script>
+</body>
+</html>

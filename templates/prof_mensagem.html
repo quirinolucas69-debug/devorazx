@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Enviar Mensagem — Devora{% endblock %}
+{% block extra_css %}
+<style>
+.page-header { padding: 28px 0 24px; border-bottom: 1px solid rgba(0,85,255,.1); margin-bottom: 28px; }
+.page-header h1 { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; letter-spacing: .05em; }
+.msg-form { background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: var(--radius-xl); padding: 32px; max-width: 620px; position: relative; overflow: hidden; }
+.msg-form::before { content:''; position:absolute; top:0; left:0; right:0; height:1px; background:linear-gradient(90deg,transparent,rgba(77,159,255,.25),transparent); }
+textarea { min-height: 130px; resize: vertical; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="page-header anim">
+  <a href="/professor/dashboard" style="font-size:.82rem;color:var(--blue-light);text-decoration:none;">← Painel</a>
+  <h1>Enviar Mensagem</h1>
+</div>
+
+<div class="msg-form anim anim-1">
+  <form method="POST">
+    <div class="form-group">
+      <label>Para (aluno)</label>
+      <select name="para_id" required>
+        <option value="">Selecione um aluno…</option>
+        {% for a in alunos %}
+        <option value="{{ a.id }}">{{ a.nome }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Assunto</label>
+      <input type="text" name="assunto" placeholder="Ex: Resultado da prova, Parabéns…">
+    </div>
+    <div class="form-group">
+      <label>Mensagem</label>
+      <textarea name="corpo" placeholder="Escreva sua mensagem aqui…" required></textarea>
+    </div>
+    <button type="submit" class="btn-primary">Enviar mensagem ✉️</button>
+  </form>
+</div>
+{% endblock %}

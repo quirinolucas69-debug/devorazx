@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Mensagens — Devora{% endblock %}
+{% block extra_css %}
+<style>
+.page-header { padding: 28px 0 24px; border-bottom: 1px solid rgba(0,85,255,.1); margin-bottom: 28px; }
+.page-header h1 { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; letter-spacing: .05em; }
+.msg-card {
+  background: var(--glass-bg); border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg); padding: 22px; margin-bottom: 12px;
+  transition: border-color .2s;
+  position: relative; overflow: hidden;
+}
+.msg-card::before { content:''; position:absolute; top:0; left:0; right:0; height:1px; background:linear-gradient(90deg,transparent,rgba(77,159,255,.15),transparent); }
+.msg-card:hover { border-color: rgba(0,85,255,.35); }
+.msg-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+.msg-de { font-size: .73rem; color: var(--blue-light); margin-bottom: 4px; font-weight: 600; letter-spacing: .03em; }
+.msg-assunto { font-size: .96rem; font-weight: 600; }
+.msg-data { font-size: .74rem; color: var(--text-dim); white-space: nowrap; padding-top: 2px; }
+.msg-corpo { font-size: .88rem; color: rgba(240,244,255,.55); line-height: 1.75; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.05); }
+</style>
+{% endblock %}
+{% block content %}
+<div class="page-header anim">
+  <a href="/aluno/dashboard" style="font-size:.82rem;color:var(--blue-light);text-decoration:none;">← Meu painel</a>
+  <h1>Mensagens</h1>
+</div>
+
+{% if mensagens %}
+  {% for m in mensagens %}
+  <div class="msg-card anim">
+    <div class="msg-header">
+      <div>
+        <div class="msg-de">De: {{ m.de_nome }}</div>
+        <div class="msg-assunto">{{ m.assunto or 'Sem assunto' }}</div>
+      </div>
+      <div class="msg-data">{{ m.enviada_em[:10] }}</div>
+    </div>
+    <div class="msg-corpo">{{ m.corpo }}</div>
+  </div>
+  {% endfor %}
+{% else %}
+  <div class="glass anim" style="padding:52px 20px;text-align:center;color:var(--text-muted);border-radius:var(--radius-xl);">
+    <p style="font-size:2.4rem;margin-bottom:12px;">📭</p>
+    <p style="margin-bottom:20px;font-size:.92rem;">Sua caixa de entrada está vazia.</p>
+    <a href="/aluno/dashboard" class="btn-ghost btn-sm">Voltar ao painel</a>
+  </div>
+{% endif %}
+{% endblock %}

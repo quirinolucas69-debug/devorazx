@@ -1,0 +1,248 @@
+{% extends "base.html" %}
+{% block title %}{{ prova.titulo }} — Devora{% endblock %}
+{% block extra_css %}
+<style>
+.prova-wrap { max-width: 700px; margin: 40px auto; }
+
+.prova-header {
+  padding: 28px 32px; border-radius: var(--radius-xl); margin-bottom: 32px;
+  background: linear-gradient(135deg, rgba(0,55,200,.18), rgba(0,8,50,.55));
+  border: 1px solid rgba(0,85,255,.25); position: relative; overflow: hidden;
+}
+.prova-header::before {
+  content: ''; position: absolute; top: -40px; right: -30px;
+  width: 160px; height: 160px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(0,85,255,.1), transparent);
+}
+.prova-header h1 { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; letter-spacing: .05em; margin-bottom: 8px; }
+.prova-header p { color: var(--text-muted); font-size: .88rem; line-height: 1.7; }
+.prova-meta { display: flex; gap: 16px; margin-top: 14px; flex-wrap: wrap; }
+.prova-meta-item { font-size: .76rem; color: var(--blue-light); background: var(--blue-dim); border: 1px solid rgba(0,85,255,.2); padding: 3px 10px; border-radius: 100px; }
+
+.questao-card {
+  background: var(--glass-bg); border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg); padding: 28px; margin-bottom: 18px;
+  position: relative;
+  transition: border-color .2s;
+}
+.questao-card.respondida { border-color: rgba(0,85,255,.38); }
+.questao-num {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; border-radius: 8px;
+  background: var(--blue-dim); border: 1px solid rgba(0,85,255,.22);
+  font-size: .72rem; font-weight: 700; color: var(--blue-light);
+  margin-bottom: 14px;
+}
+.questao-enunciado { font-size: .96rem; line-height: 1.7; margin-bottom: 20px; font-weight: 400; }
+
+.alternativas { display: flex; flex-direction: column; gap: 10px; }
+.alt-label {
+  display: flex; align-items: center; gap: 14px;
+  padding: 13px 18px; border-radius: var(--radius-md);
+  border: 1px solid rgba(255,255,255,.1); background: rgba(0,8,32,.4);
+  cursor: pointer; transition: all .18s; user-select: none;
+}
+.alt-label:hover { border-color: rgba(0,85,255,.4); background: rgba(0,85,255,.07); }
+.alt-label input[type=radio] { display: none; }
+.alt-label.selected {
+  border-color: var(--blue-light); background: rgba(0,85,255,.12);
+}
+.alt-label.selected .alt-circle { background: var(--blue); border-color: var(--blue); color: white; }
+
+.alt-circle {
+  width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0;
+  border: 1.5px solid rgba(255,255,255,.2); background: none;
+  display: flex; align-items: center; justify-content: center;
+  font-size: .7rem; font-weight: 700; color: var(--text-muted);
+  transition: all .18s;
+}
+.alt-text { font-size: .9rem; }
+
+.progress-strip {
+  position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 200;
+  background: rgba(255,255,255,.05);
+}
+.progress-strip-fill {
+  height: 100%; background: linear-gradient(90deg, var(--blue), var(--blue-light));
+  transition: width .4s ease;
+}
+
+.submit-area { margin-top: 32px; padding: 24px; background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: var(--radius-lg); display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.submit-counter { font-size: .86rem; color: var(--text-muted); }
+.submit-counter strong { color: var(--text); }
+
+/* ── CONTEÚDO DE APOIO ── */
+.conteudo-wrap {
+  max-width:700px; margin: 0 auto 28px; animation: fadeUp .4s ease;
+}
+.conteudo-toggle {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:14px 20px; border-radius:var(--radius-lg);
+  background:rgba(0,217,126,.06); border:1px solid rgba(0,217,126,.2);
+  cursor:pointer; user-select:none; transition:background .2s;
+}
+.conteudo-toggle:hover { background:rgba(0,217,126,.1); }
+.conteudo-toggle span { font-size:.86rem; font-weight:600; color:rgba(0,217,126,.9); }
+.conteudo-toggle .arr { font-size:.75rem; color:rgba(0,217,126,.7); transition:transform .25s; }
+.conteudo-toggle.open .arr { transform:rotate(180deg); }
+.conteudo-body {
+  display:none; padding:18px 20px; margin-top:4px;
+  background:var(--glass-bg); border:1px solid var(--glass-border);
+  border-radius:var(--radius-lg);
+}
+.conteudo-modulo { margin-bottom:14px; }
+.conteudo-modulo-titulo {
+  font-size:.7rem; font-weight:700; letter-spacing:.1em;
+  color:var(--blue-light); text-transform:uppercase; margin-bottom:8px;
+}
+.conteudo-aula {
+  display:flex; gap:10px; align-items:flex-start;
+  padding:8px 10px; border-radius:8px; transition:background .15s;
+}
+.conteudo-aula:hover { background:rgba(255,255,255,.03); }
+.conteudo-aula-titulo { font-size:.84rem; color:var(--text); font-weight:500; }
+.conteudo-aula-desc { font-size:.74rem; color:var(--text-muted); margin-top:2px; line-height:1.5; }
+
+/* ── PREVIEW BANNER ── */
+.preview-banner {
+  max-width:700px; margin:0 auto 20px;
+  padding:11px 18px; border-radius:var(--radius-lg);
+  background:rgba(255,165,0,.08); border:1px solid rgba(255,165,0,.3);
+  display:flex; align-items:center; gap:10px;
+  font-size:.8rem; color:rgba(255,190,60,.9);
+}
+</style>
+{% endblock %}
+
+{% block content %}
+{% if is_preview %}
+<div class="preview-banner">
+  <span>👁</span>
+  <span><strong>Modo visualização</strong> — Você está testando esta prova como {{ "administrador" if session.get("user_tipo") == "admin" else "professor" }}. O resultado não será salvo.</span>
+</div>
+{% endif %}
+
+{% if conteudo %}
+<div class="conteudo-wrap">
+  <div class="conteudo-toggle" id="conteudo-toggle" onclick="toggleConteudo()">
+    <span>📚 Conteúdo de apoio ({{ conteudo|length }} aula{{ 's' if conteudo|length != 1 else '' }})</span>
+    <span class="arr">▼</span>
+  </div>
+  <div class="conteudo-body" id="conteudo-body">
+    {% set ns = namespace(modulo_atual='') %}
+    {% for aula in conteudo %}
+      {% if aula.modulo_titulo != ns.modulo_atual %}
+        {% if not loop.first %}</div>{% endif %}
+        {% set ns.modulo_atual = aula.modulo_titulo %}
+        <div class="conteudo-modulo">
+        <div class="conteudo-modulo-titulo">{{ aula.modulo_titulo }}</div>
+      {% endif %}
+      <div class="conteudo-aula">
+        <span style="color:var(--blue-light);margin-top:2px;font-size:.8rem;">▸</span>
+        <div>
+          <div class="conteudo-aula-titulo">{{ aula.titulo }}</div>
+          {% if aula.descricao %}<div class="conteudo-aula-desc">{{ aula.descricao }}</div>{% endif %}
+        </div>
+      </div>
+    {% endfor %}
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<div class="progress-strip">
+  <div class="progress-strip-fill" id="prog-fill" style="width:0%"></div>
+</div>
+
+<div class="prova-wrap anim">
+  <div class="prova-header">
+    <h1>{{ prova.titulo }}</h1>
+    {% if prova.descricao %}<p>{{ prova.descricao }}</p>{% endif %}
+    <div class="prova-meta">
+      <span class="prova-meta-item"> {{ questoes|length }} questões</span>
+      <span class="prova-meta-item"> Mínimo: {{ prova.nota_minima }}/10</span>
+      <span class="prova-meta-item"> {{ prova.curso_titulo }}</span>
+    </div>
+  </div>
+
+  <form method="POST" id="prova-form">
+    {% for q in questoes %}
+    <div class="questao-card" id="qcard-{{ loop.index0 }}">
+      <div class="questao-num">{{ loop.index }}</div>
+      <div class="questao-enunciado">{{ q.enunciado }}</div>
+      <div class="alternativas">
+        {% for letra, texto in [('a', q.alt_a), ('b', q.alt_b), ('c', q.alt_c), ('d', q.alt_d)] %}
+        <label class="alt-label" id="lbl-{{ loop.index0 }}-{{ letra }}" onclick="selAlt({{ loop.index0 - 1}}, '{{ letra }}', {{ loop.index0 }})">
+          <input type="radio" name="q{{ q.id }}" value="{{ letra }}">
+          <div class="alt-circle">{{ letra|upper }}</div>
+          <span class="alt-text">{{ texto }}</span>
+        </label>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+
+    <div class="submit-area">
+      <div class="submit-counter">
+        <strong id="resp-count">0</strong>/{{ questoes|length }} respondidas
+      </div>
+      {% if is_preview %}
+      <button type="submit" class="btn-primary" id="submit-btn" onclick="return confirmar()" style="background:rgba(255,165,0,.2);border:1px solid rgba(255,165,0,.4);color:rgba(255,190,60,.9);">
+        👁 Ver resultado (preview)
+      </button>
+    {% else %}
+      <button type="submit" class="btn-primary" id="submit-btn" onclick="return confirmar()">
+        Enviar prova →
+      </button>
+    {% endif %}
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// ── CONTEÚDO TOGGLE ──
+function toggleConteudo() {
+  const body   = document.getElementById('conteudo-body');
+  const toggle = document.getElementById('conteudo-toggle');
+  const open   = body.style.display === 'block';
+  body.style.display   = open ? 'none' : 'block';
+  toggle.classList.toggle('open', !open);
+}
+
+const total = {{ questoes|length }};
+let respondidas = new Set();
+
+function selAlt(qIdx, letra, altLoopIdx) {
+  // Remove selected de todos os labels desta questão
+  const card = document.getElementById('qcard-' + qIdx);
+  card.querySelectorAll('.alt-label').forEach(l => l.classList.remove('selected'));
+  
+  // Marca o selecionado
+  // Find the label that matches the letra
+  const labels = card.querySelectorAll('.alt-label');
+  const letras = ['a','b','c','d'];
+  const idx = letras.indexOf(letra);
+  if (idx !== -1) {
+    labels[idx].classList.add('selected');
+    labels[idx].querySelector('input[type=radio]').checked = true;
+  }
+  
+  card.classList.add('respondida');
+  respondidas.add(qIdx);
+  
+  const pct = (respondidas.size / total) * 100;
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('resp-count').textContent = respondidas.size;
+}
+
+function confirmar() {
+  if (respondidas.size < total) {
+    const faltando = total - respondidas.size;
+    return confirm(`Você deixou ${faltando} questão(ões) sem resposta. Deseja enviar mesmo assim?`);
+  }
+  return true;
+}
+</script>
+{% endblock %}

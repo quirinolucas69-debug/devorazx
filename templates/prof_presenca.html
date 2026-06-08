@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Presença — {{ curso.titulo }}{% endblock %}
+{% block extra_css %}
+<style>
+.page-header { padding: 28px 0 24px; border-bottom: 1px solid rgba(0,85,255,.1); margin-bottom: 28px; }
+.page-header h1 { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; letter-spacing: .05em; }
+.form-card { background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: var(--radius-lg); padding: 28px; margin-bottom: 28px; }
+.form-card h3 { font-size: 1rem; font-weight: 600; margin-bottom: 20px; }
+.aluno-row { display: flex; align-items: center; justify-content: space-between; padding: 13px 0; border-bottom: 1px solid rgba(255,255,255,.04); gap: 12px; }
+.aluno-row:last-child { border-bottom: none; }
+.toggle-wrap { display: flex; gap: 8px; flex-shrink: 0; }
+.toggle-btn {
+  padding: 7px 16px; border-radius: var(--radius-sm);
+  border: 1px solid rgba(255,255,255,.1); background: none;
+  color: var(--text-muted); font-family: inherit; font-size: .82rem; cursor: pointer;
+  transition: all .15s;
+}
+.toggle-btn.presente-on { border-color: var(--green); background: rgba(0,217,126,.1); color: var(--green); }
+.toggle-btn.falta-on { border-color: var(--red); background: rgba(255,61,106,.1); color: var(--red); }
+</style>
+{% endblock %}
+{% block content %}
+<div class="page-header anim">
+  <a href="/professor/dashboard" style="font-size:.82rem;color:var(--blue-light);text-decoration:none;">← Painel</a>
+  <h1>Presença — {{ curso.titulo }}</h1>
+</div>
+
+<div class="form-card anim anim-1">
+  <h3>📋 Lançar presença</h3>
+  <form method="POST">
+    <div class="form-group" style="max-width:240px;">
+      <label>Data da aula</label>
+      <input type="date" name="data" required>
+    </div>
+    {% for a in alunos %}
+    <div class="aluno-row">
+      <span style="font-size:.9rem;font-weight:500;">{{ a.nome }}</span>
+      <div class="toggle-wrap">
+        <button type="button" class="toggle-btn presente-on" id="btn-p-{{ a.id }}"
+          onclick="marcar({{ a.id }}, 'presente')">✓ Presente</button>
+        <button type="button" class="toggle-btn" id="btn-f-{{ a.id }}"
+          onclick="marcar({{ a.id }}, 'falta')">✗ Falta</button>
+        <input type="checkbox" name="p{{ a.id }}" id="chk-{{ a.id }}" checked style="display:none;">
+      </div>
+    </div>
+    {% endfor %}
+    <div style="margin-top:24px;">
+      <button type="submit" class="btn-primary">Salvar presença</button>
+    </div>
+  </form>
+</div>
+
+{% if historico %}
+<p class="section-label anim anim-2">Histórico de presenças</p>
+<div class="glass anim anim-3" style="overflow:hidden;border-radius:var(--radius-lg);">
+  <table>
+    <thead><tr><th>Data</th><th>Aluno</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for p in historico %}
+      <tr>
+        <td>{{ p.data }}</td>
+        <td>{{ p.nome }}</td>
+        <td>
+          {% if p.presente %}
+            <span style="color:var(--green);font-size:.82rem;">✓ Presente</span>
+          {% else %}
+            <span style="color:var(--red);font-size:.82rem;">✗ Falta</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}
+{% block extra_js %}
+<script>
+function marcar(id, tipo) {
+  const btnP = document.getElementById(`btn-p-${id}`);
+  const btnF = document.getElementById(`btn-f-${id}`);
+  const chk  = document.getElementById(`chk-${id}`);
+  if (tipo === 'presente') {
+    btnP.classList.add('presente-on'); btnF.classList.remove('falta-on');
+    chk.checked = true;
+  } else {
+    btnF.classList.add('falta-on'); btnP.classList.remove('presente-on');
+    chk.checked = false;
+  }
+}
+// Set today's date
+const di = document.querySelector('input[type=date]');
+if (di) { const d = new Date(); di.value = d.toISOString().slice(0,10); }
+</script>
+{% endblock %}

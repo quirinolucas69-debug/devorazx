@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Alunos — {{ curso.titulo }}{% endblock %}
+{% block extra_css %}
+<style>
+.page-header { padding: 28px 0 24px; border-bottom: 1px solid rgba(0,85,255,.1); margin-bottom: 28px; }
+.page-header h1 { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; letter-spacing: .05em; }
+.page-header p { color: var(--text-muted); font-size: .88rem; margin-top: 5px; }
+.freq-bar { display: flex; align-items: center; gap: 8px; }
+.nota-pill { padding: 3px 10px; border-radius: 100px; font-size: .76rem; font-weight: 600; }
+.nota-ok { background: rgba(0,217,126,.1); color: var(--green); border: 1px solid rgba(0,217,126,.2); }
+.nota-fail { background: rgba(255,61,106,.1); color: var(--red); border: 1px solid rgba(255,61,106,.2); }
+.nota-none { color: var(--text-muted); font-size: .82rem; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="page-header anim">
+  <a href="/professor/dashboard" style="font-size:.82rem;color:var(--blue-light);text-decoration:none;">← Painel</a>
+  <h1>{{ curso.titulo }}</h1>
+  <p>{{ alunos|length }} alunos matriculados</p>
+</div>
+
+<div class="glass anim anim-2" style="overflow:hidden;border-radius:var(--radius-lg);">
+  {% if alunos %}
+  <table>
+    <thead>
+      <tr>
+        <th>Aluno</th>
+        <th>Frequência</th>
+        <th>Última nota</th>
+        <th>Situação</th>
+        <th>Ação</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for a in alunos %}
+      {% set freq_pct = ((a.presencas / a.total_dias * 100) | int) if a.total_dias else 0 %}
+      <tr>
+        <td>
+          <div style="font-weight:500;">{{ a.nome }}</div>
+          <div style="font-size:.76rem;color:var(--text-muted);">{{ a.email }}</div>
+        </td>
+        <td>
+          <div class="freq-bar">
+            <div style="flex:1;height:4px;background:rgba(255,255,255,.07);border-radius:100px;overflow:hidden;min-width:70px;">
+              <div style="height:100%;width:{{ freq_pct }}%;background:{{ 'var(--green)' if freq_pct >= 75 else 'var(--red)' }};border-radius:100px;transition:width .6s;"></div>
+            </div>
+            <span style="font-size:.76rem;color:{{ 'var(--green)' if freq_pct >= 75 else 'var(--red)' }};white-space:nowrap;">{{ freq_pct }}%</span>
+          </div>
+          <div style="font-size:.72rem;color:var(--text-muted);">{{ a.presencas }}/{{ a.total_dias }} aulas</div>
+        </td>
+        <td>
+          {% if a.nota is not none %}
+            <span class="nota-pill {{ 'nota-ok' if a.nota >= 7 else 'nota-fail' }}">{{ a.nota }}</span>
+          {% else %}
+            <span class="nota-none">—</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if a.concluido %}
+            <span style="color:var(--green);font-size:.82rem;">✓ Concluído</span>
+          {% else %}
+            <span style="color:var(--text-muted);font-size:.82rem;">Em andamento</span>
+          {% endif %}
+        </td>
+        <td>
+          <a href="/professor/mensagem" class="btn-ghost btn-sm">✉️</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div style="padding:40px;text-align:center;color:var(--text-muted);">
+    <p style="font-size:1.8rem;margin-bottom:10px;">👥</p>
+    <p>Nenhum aluno matriculado neste curso.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Certificado {{ cert.codigo }} — Devora{% endblock %}
+{% block extra_css %}
+<style>
+.cert-wrap { max-width: 760px; margin: 0 auto; }
+.cert-card {
+  background: linear-gradient(135deg, rgba(255,108,47,.08) 0%, rgba(10,3,20,.9) 100%);
+  border: 1px solid rgba(255,108,47,.3);
+  border-radius: 22px; padding: 50px 44px;
+  text-align: center; position: relative; overflow: hidden;
+}
+.cert-card::before {
+  content:''; position:absolute; inset:0; pointer-events:none;
+  background: repeating-linear-gradient(45deg, rgba(255,108,47,.015) 0px, rgba(255,108,47,.015) 1px, transparent 1px, transparent 20px);
+}
+.cert-card::after {
+  content:''; position:absolute; top:0; left:0; right:0; height:3px;
+  background: linear-gradient(90deg,transparent,var(--accent),transparent);
+}
+.cert-logo { font-family:'Bebas Neue',sans-serif; font-size:2rem; letter-spacing:.16em; color:rgba(255,200,150,.6); margin-bottom:8px; }
+.cert-logo span { color:var(--accent); }
+.cert-subtitle { font-size:.65rem; text-transform:uppercase; letter-spacing:.22em; color:var(--text-dim); margin-bottom:36px; }
+.cert-declara { font-size:.8rem; text-transform:uppercase; letter-spacing:.12em; color:var(--text-muted); margin-bottom:10px; }
+.cert-nome { font-family:'Bebas Neue',sans-serif; font-size:3.2rem; letter-spacing:.06em; color:white; line-height:1; margin-bottom:4px; }
+.cert-concluiu { font-size:.85rem; color:var(--text-muted); margin-bottom:16px; }
+.cert-curso {
+  font-family:'Bebas Neue',sans-serif; font-size:1.8rem; letter-spacing:.04em;
+  color:var(--accent); margin-bottom:8px;
+}
+.cert-prof { font-size:.82rem; color:var(--text-dim); margin-bottom: 28px; }
+.cert-sep { width:80px; height:2px; background:linear-gradient(90deg,transparent,rgba(255,108,47,.4),transparent); margin:0 auto 28px; }
+.cert-details { display:flex; gap:24px; justify-content:center; flex-wrap:wrap; margin-bottom:32px; }
+.cert-det {
+  padding:12px 20px; border-radius:12px;
+  background:rgba(255,108,47,.06); border:1px solid rgba(255,108,47,.15);
+  text-align:center;
+}
+.cert-det-val { font-family:'Bebas Neue',sans-serif; font-size:1.5rem; color:var(--accent); line-height:1; }
+.cert-det-lbl { font-size:.6rem; text-transform:uppercase; letter-spacing:.1em; color:var(--text-dim); margin-top:3px; }
+.cert-code {
+  font-family:monospace; font-size:.8rem; color:rgba(255,200,150,.5);
+  background:rgba(255,108,47,.06); border:1px solid rgba(255,108,47,.12);
+  padding:8px 16px; border-radius:8px; display:inline-block; margin-bottom:10px;
+  letter-spacing:.12em;
+}
+.cert-valid { font-size:.7rem; color:rgba(0,200,100,.7); margin-bottom:20px; }
+.cert-valid::before { content:'✓ '; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="cert-wrap anim">
+  <div style="text-align:center;margin-bottom:16px;">
+    <span class="section-label">Verificação de Certificado</span>
+  </div>
+  <div class="cert-card">
+    <div class="cert-logo">DEV<span>ORA</span></div>
+    <div class="cert-subtitle">Plataforma de Educação Digital</div>
+    <div class="cert-declara">Certificamos que</div>
+    <div class="cert-nome">{{ cert.aluno_nome }}</div>
+    <div class="cert-concluiu">concluiu com êxito o curso</div>
+    <div class="cert-curso">{{ cert.curso_titulo }}</div>
+    {% if cert.professor_nome %}
+    <div class="cert-prof">Ministrado por {{ cert.professor_nome }}</div>
+    {% endif %}
+    <div class="cert-sep"></div>
+    <div class="cert-details">
+      {% if cert.horas %}
+      <div class="cert-det">
+        <div class="cert-det-val">{{ cert.horas }}h</div>
+        <div class="cert-det-lbl">Carga horária</div>
+      </div>
+      {% endif %}
+      {% if cert.nota_final %}
+      <div class="cert-det">
+        <div class="cert-det-val">{{ cert.nota_final }}</div>
+        <div class="cert-det-lbl">Nota final</div>
+      </div>
+      {% endif %}
+      <div class="cert-det">
+        <div class="cert-det-val">{{ cert.emitido_em[:10] if cert.emitido_em else '—' }}</div>
+        <div class="cert-det-lbl">Emitido em</div>
+      </div>
+    </div>
+    <div class="cert-code">{{ cert.codigo }}</div>
+    <div class="cert-valid">Certificado autêntico verificado pela plataforma Devora</div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+      <button class="btn-ghost btn-sm" onclick="window.print()">🖨 Imprimir</button>
+      <button class="btn-ghost btn-sm" onclick="copiarLink()">🔗 Copiar link</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+function copiarLink() {
+  navigator.clipboard.writeText(window.location.href).then(()=>showToast('Link copiado!'));
+}
+</script>
+{% endblock %}

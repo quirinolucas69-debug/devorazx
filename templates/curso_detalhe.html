@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+{% block title %}{{ curso.titulo }} — Devora{% endblock %}
+{% block extra_css %}
+<style>
+.detalhe-layout { display: grid; grid-template-columns: 1fr 340px; gap: 32px; margin: 40px 0; }
+.detalhe-header { margin-bottom: 28px; }
+.detalhe-header .nivel-tag { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+.detalhe-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(2.2rem, 5vw, 3.4rem); letter-spacing: .04em; line-height: 1.05; margin-bottom: 14px; }
+.detalhe-desc { font-size: .96rem; line-height: 1.78; color: var(--text-muted); font-weight: 300; margin-bottom: 24px; }
+.detalhe-meta { display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 32px; }
+.meta-item { display: flex; align-items: center; gap: 7px; font-size: .84rem; color: var(--text-muted); }
+.meta-item strong { color: var(--text); }
+
+.modulos-section h2 { font-family: 'Bebas Neue', sans-serif; font-size: 1.5rem; letter-spacing: .04em; margin-bottom: 16px; }
+.modulo-item { background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: var(--radius-md); margin-bottom: 10px; overflow: hidden; }
+.modulo-header { padding: 16px 20px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; user-select: none; transition: background .2s; }
+.modulo-header:hover { background: rgba(0,85,255,.06); }
+.modulo-nome { font-size: .92rem; font-weight: 600; }
+.modulo-count { font-size: .74rem; color: var(--text-muted); margin-top: 2px; }
+.modulo-toggle { color: var(--blue-light); font-size: .8rem; transition: transform .25s; }
+.modulo-item.open .modulo-toggle { transform: rotate(180deg); }
+.modulo-aulas { display: none; padding: 0 0 8px; }
+.modulo-item.open .modulo-aulas { display: block; }
+.aula-item { display: flex; align-items: center; gap: 12px; padding: 10px 20px; font-size: .86rem; color: var(--text-muted); border-top: 1px solid rgba(255,255,255,.04); transition: background .15s; }
+.aula-item:hover { background: rgba(0,85,255,.05); }
+.aula-num { width: 22px; height: 22px; border-radius: 6px; background: var(--blue-dim); border: 1px solid rgba(0,85,255,.18); display: flex; align-items: center; justify-content: center; font-size: .68rem; color: var(--blue-light); font-weight: 600; flex-shrink: 0; }
+.aula-dur { margin-left: auto; font-size: .74rem; color: var(--text-dim); }
+
+/* SIDEBAR STICKY */
+.detalhe-side { position: sticky; top: 20px; }
+.curso-side-card { background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: var(--radius-xl); padding: 28px; backdrop-filter: blur(16px); }
+.curso-side-card .preco { font-family: 'Bebas Neue', sans-serif; font-size: 2.4rem; letter-spacing: .04em; margin-bottom: 6px; }
+.curso-side-card .preco-sub { font-size: .78rem; color: var(--text-muted); margin-bottom: 22px; }
+.side-features { list-style: none; margin-bottom: 22px; }
+.side-features li { display: flex; align-items: center; gap: 9px; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,.04); font-size: .86rem; color: var(--text-muted); }
+.side-features li:last-child { border-bottom: none; }
+.side-features li::before { content: '✓'; color: var(--green); font-size: .8rem; font-weight: 700; flex-shrink: 0; }
+
+@media(max-width:900px) { .detalhe-layout { grid-template-columns: 1fr; } .detalhe-side { position: static; } }
+</style>
+{% endblock %}
+{% block content %}
+<div class="detalhe-layout anim">
+  <div>
+    <div class="detalhe-header">
+      <div class="nivel-tag">
+        <span class="card-tag">{{ curso.tag }}</span>
+        <span class="badge badge-{{ curso.nivel | lower | replace('á','a') | replace('é','e') | replace('ê','e') | replace('ó','o') | replace('â','a') | replace('ú','u') | replace(' ','') }}">{{ curso.nivel }}</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:18px;margin-bottom:14px;">
+      <div style="width:60px;height:60px;border-radius:14px;overflow:hidden;border:1px solid rgba(0,85,255,.2);flex-shrink:0;background:rgba(0,85,255,.08);display:flex;align-items:center;justify-content:center;font-size:1.8rem;">
+        {% if curso.cover_img %}
+          <img src="/covers/{{ curso.cover_img }}" alt="{{ curso.titulo }}"
+               style="width:100%;height:100%;object-fit:cover;"
+               onerror="this.style.display='none';this.parentElement.textContent='{{ curso.icone }}'">
+        {% else %}
+          {{ curso.icone }}
+        {% endif %}
+      </div>
+      <h1 class="detalhe-title" style="margin:0;">{{ curso.titulo }}</h1>
+    </div>
+      <p class="detalhe-desc">{{ curso.descricao }}</p>
+      <div class="detalhe-meta">
+        <div class="meta-item">⏱ <strong>{{ curso.horas }}h</strong> de conteúdo</div>
+        <div class="meta-item"> <strong>{{ total_aulas }}</strong> aulas</div>
+        <div class="meta-item"> <strong>Certificado</strong> incluso</div>
+        {% if provas %}<div class="meta-item"> <strong>{{ provas|length }}</strong> prova(s)</div>{% endif %}
+      </div>
+    </div>
+
+    <div class="modulos-section">
+      <h2>CONTEÚDO DO CURSO</h2>
+      {% for item in modulos %}
+      <div class="modulo-item {% if loop.first %}open{% endif %}">
+        <div class="modulo-header" onclick="toggleModulo(this.parentElement)">
+          <div>
+            <div class="modulo-nome">{{ item.modulo.titulo }}</div>
+            <div class="modulo-count">{{ item.aulas|length }} aula(s)</div>
+          </div>
+          <span class="modulo-toggle">▼</span>
+        </div>
+        <div class="modulo-aulas">
+          {% for a in item.aulas %}
+          <div class="aula-item">
+            <div class="aula-num">{{ loop.index }}</div>
+            {{ a.titulo }}
+            {% if a.video_url %}<span style="font-size:.68rem;color:var(--blue-light);margin-left:6px;">▶ Vídeo</span>{% endif %}
+            <span class="aula-dur">{{ a.duracao_min }}min</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <div class="detalhe-side">
+    <div class="curso-side-card">
+
+      {% if curso.pago %}
+        <!-- PREÇO PAGO -->
+        <div style="display:flex;align-items:baseline;gap:6px;margin-bottom:4px;">
+          <div class="preco" style="color:#fff;">R$ {{ "%.2f"|format(curso.preco)|replace(".",",") }}</div>
+        </div>
+        <div class="preco-sub">Pagamento único · Acesso vitalício</div>
+
+        {% if session.user_id %}
+          {% if matriculado %}
+            <a href="/curso/{{ curso.id }}/aulas" class="btn-primary" style="width:100%;padding:13px;font-size:.95rem;font-weight:600;justify-content:center;">
+              Continuar curso →
+            </a>
+          {% elif pagamento and pagamento.status == 'pendente' %}
+            <div style="text-align:center;padding:14px 0 10px;">
+              <span style="display:inline-flex;align-items:center;gap:7px;padding:8px 16px;border-radius:100px;background:rgba(255,180,0,.1);border:1px solid rgba(255,180,0,.3);color:rgba(255,200,60,.9);font-size:.8rem;font-weight:600;">⏳ Aguardando aprovação</span>
+              <p style="font-size:.74rem;color:var(--text-dim);margin-top:10px;">Comprovante enviado em {{ pagamento.solicitado_em[:10] }}</p>
+            </div>
+          {% elif pagamento and pagamento.status == 'aprovado' %}
+            <a href="/curso/{{ curso.id }}/aulas" class="btn-primary" style="width:100%;padding:13px;font-size:.95rem;font-weight:600;justify-content:center;">
+              Acessar curso →
+            </a>
+          {% else %}
+            <a href="/curso/{{ curso.id }}/pagar" class="btn-primary" style="width:100%;padding:13px;font-size:1rem;font-weight:700;justify-content:center;background:linear-gradient(135deg,#0055ff,#003db5);">
+              🔒 Adquirir agora →
+            </a>
+            {% if pagamento and pagamento.status == 'rejeitado' %}
+            <div style="margin-top:10px;padding:10px 14px;border-radius:10px;background:rgba(255,60,60,.08);border:1px solid rgba(255,60,60,.2);font-size:.76rem;color:rgba(255,100,100,.9);">
+              ❌ Comprovante rejeitado. Envie novamente.
+            </div>
+            {% endif %}
+          {% endif %}
+        {% else %}
+          <a href="/login" class="btn-primary" style="width:100%;padding:13px;font-size:1rem;font-weight:700;justify-content:center;background:linear-gradient(135deg,#0055ff,#003db5);">
+            🔒 Adquirir agora →
+          </a>
+        {% endif %}
+
+        <!-- Urgência social -->
+        <div style="display:flex;align-items:center;justify-content:center;gap:6px;margin:16px 0 4px;font-size:.74rem;color:var(--text-dim);">
+          <span style="color:var(--green);font-size:.7rem;">●</span> Vagas disponíveis
+        </div>
+
+      {% else %}
+        <!-- GRÁTIS -->
+        <div class="preco">GRÁTIS</div>
+        <div class="preco-sub">Acesso completo incluso</div>
+
+        {% if session.user_id %}
+          {% if matriculado %}
+            <a href="/curso/{{ curso.id }}/aulas" class="btn-primary" style="width:100%;padding:13px;font-size:.95rem;font-weight:600;justify-content:center;">
+              Continuar curso →
+            </a>
+          {% else %}
+            <form method="POST" action="/matricular/{{ curso.id }}">
+              <button type="submit" class="btn-primary" style="width:100%;padding:13px;font-size:.95rem;font-weight:600;">
+                Matricular-se agora →
+              </button>
+            </form>
+          {% endif %}
+        {% else %}
+          <a href="/login" class="btn-primary" style="width:100%;padding:13px;font-size:.95rem;font-weight:600;justify-content:center;">
+            Entrar para se matricular →
+          </a>
+        {% endif %}
+      {% endif %}
+
+      <ul class="side-features" style="margin-top:22px;">
+        <li>{{ curso.horas }} horas de conteúdo</li>
+        <li>{{ total_aulas }} aulas em vídeo e texto</li>
+        <li>Exercícios práticos</li>
+        <li>Certificado digital</li>
+        <li>Acesso vitalício</li>
+        {% if provas %}<li>{{ provas|length }} prova(s) avaliativa(s)</li>{% endif %}
+        {% if curso.pago %}<li>Pagamento único via PIX</li>{% endif %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+function toggleModulo(el) {
+  el.classList.toggle('open');
+}
+</script>
+{% endblock %}

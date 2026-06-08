@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+{% block title %}Diploma — {{ curso.titulo }}{% endblock %}
+{% block extra_css %}
+<style>
+.diploma-page { max-width: 820px; margin: 40px auto 60px; }
+.diploma-actions { display: flex; gap: 12px; justify-content: center; margin-bottom: 32px; flex-wrap: wrap; }
+
+/* DIPLOMA CARD */
+.diploma-card {
+  position: relative; overflow: hidden;
+  border-radius: 20px;
+  padding: 60px 56px;
+  background: linear-gradient(145deg, #000d28 0%, #00061a 60%, #000820 100%);
+  border: 1px solid rgba(0,85,255,.35);
+  box-shadow: 0 0 80px rgba(0,55,200,.2), 0 32px 64px rgba(0,0,0,.5);
+  text-align: center;
+  min-height: 520px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+
+/* Decorative corners */
+.diploma-card::before, .diploma-card::after {
+  content: '';
+  position: absolute;
+  width: 100px; height: 100px;
+  border-color: rgba(0,85,255,.25);
+  border-style: solid;
+}
+.diploma-card::before { top: 16px; left: 16px; border-width: 2px 0 0 2px; border-radius: 8px 0 0 0; }
+.diploma-card::after  { bottom: 16px; right: 16px; border-width: 0 2px 2px 0; border-radius: 0 0 8px 0; }
+
+.diploma-bg-glow {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+  width: 500px; height: 320px;
+  background: radial-gradient(ellipse, rgba(0,85,255,.07) 0%, transparent 70%);
+  pointer-events: none;
+}
+.diploma-bg-grid {
+  position: absolute; inset: 0;
+  background-image: linear-gradient(rgba(0,85,255,.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,85,255,.03) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* Content */
+.diploma-wordmark {
+  font-family: 'Bebas Neue', sans-serif; font-size: 1.1rem;
+  letter-spacing: .35em; color: rgba(77,159,255,.55);
+  text-transform: uppercase; margin-bottom: 32px;
+}
+.diploma-wordmark span { color: var(--blue-light); }
+
+.diploma-certifica {
+  font-size: .72rem; letter-spacing: .25em; text-transform: uppercase;
+  color: rgba(255,255,255,.3); margin-bottom: 18px;
+}
+
+.diploma-nome {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(2.4rem, 6vw, 4rem); letter-spacing: .06em;
+  color: white; text-shadow: 0 2px 20px rgba(0,85,255,.3);
+  margin-bottom: 18px; line-height: 1.05;
+}
+
+.diploma-sep {
+  width: 80px; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(77,159,255,.5), transparent);
+  margin: 6px auto 18px;
+}
+
+.diploma-concluiu {
+  font-size: .78rem; letter-spacing: .12em; text-transform: uppercase;
+  color: rgba(255,255,255,.28); margin-bottom: 10px;
+}
+
+.diploma-curso {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(1.4rem, 3.5vw, 2.2rem); letter-spacing: .05em;
+  color: var(--blue-light); margin-bottom: 8px; line-height: 1.1;
+}
+.diploma-icone { font-size: 2rem; margin-bottom: 16px; display: block; }
+
+.diploma-detalhes {
+  display: flex; gap: 28px; justify-content: center; flex-wrap: wrap;
+  margin: 18px 0 32px; font-size: .74rem; color: rgba(255,255,255,.3); letter-spacing: .06em;
+}
+.diploma-det-item strong { color: rgba(255,255,255,.55); display: block; font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 3px; }
+
+.diploma-bottom {
+  border-top: 1px solid rgba(0,85,255,.12); padding-top: 24px; margin-top: 8px; width: 100%;
+  display: flex; justify-content: space-between; align-items: flex-end;
+  flex-wrap: wrap; gap: 16px;
+}
+.diploma-assinatura { text-align: left; }
+.diploma-assinatura-nome { font-size: .82rem; font-weight: 600; color: rgba(255,255,255,.6); }
+.diploma-assinatura-cargo { font-size: .7rem; letter-spacing: .06em; color: rgba(255,255,255,.25); margin-top: 2px; }
+.diploma-assinatura-linha { width: 100px; height: 1px; background: rgba(255,255,255,.15); margin-bottom: 7px; }
+
+.diploma-badge {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+}
+.diploma-badge-ring {
+  width: 50px; height: 50px; border-radius: 50%;
+  background: linear-gradient(135deg, rgba(0,85,255,.3), rgba(77,159,255,.1));
+  border: 1.5px solid rgba(77,159,255,.35);
+  display: flex; align-items: center; justify-content: center; font-size: 1.3rem;
+  box-shadow: 0 0 20px rgba(0,85,255,.2);
+}
+.diploma-badge-text { font-size: .62rem; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,.22); }
+
+@media print {
+  #devora-loader, nav, footer, .diploma-actions { display: none !important; }
+  .bg-wrap { display: none !important; }
+  body { background: white; }
+  .diploma-card { box-shadow: none; border-color: #dde; background: white; color: black; }
+  .diploma-nome { color: #111; }
+  .diploma-curso { color: #0044bb; }
+}
+@media(max-width:600px) {
+  .diploma-card { padding: 36px 24px; }
+  .diploma-bottom { justify-content: center; text-align: center; }
+  .diploma-assinatura { text-align: center; }
+  .diploma-assinatura-linha { margin: 0 auto 7px; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="diploma-page anim">
+  <div style="text-align:center;margin-bottom:26px;">
+    <p class="section-label" style="justify-content:center;">Certificação Digital</p>
+    <h1 class="section-title">SEU DIPLOMA</h1>
+  </div>
+
+  <div class="diploma-actions">
+    <button onclick="window.print()" class="btn-primary">🖨️ Imprimir / Salvar PDF</button>
+    <a href="/aluno/dashboard" class="btn-ghost">← Meu painel</a>
+  </div>
+
+  <div class="diploma-card" id="diploma">
+    <div class="diploma-bg-glow"></div>
+    <div class="diploma-bg-grid"></div>
+
+    <div class="diploma-wordmark">DEV<span>ORA</span></div>
+    <div class="diploma-certifica">Certifica que</div>
+    <div class="diploma-nome">{{ aluno.nome | upper }}</div>
+
+    <div class="diploma-sep"></div>
+
+    <div class="diploma-concluiu">concluiu com êxito o curso</div>
+    <div style="width:72px;height:72px;border-radius:16px;overflow:hidden;border:1px solid rgba(77,159,255,.3);background:rgba(0,85,255,.08);display:flex;align-items:center;justify-content:center;font-size:2rem;margin:0 auto 16px;">
+        <img src="/static/img/cursos/{{ curso.id }}.png" alt="{{ curso.titulo }}"
+             style="width:100%;height:100%;object-fit:cover;"
+             onerror="this.style.display='none';this.parentElement.textContent='{{ curso.icone }}'">
+      </div>
+    <div class="diploma-curso">{{ curso.titulo | upper }}</div>
+
+    <div class="diploma-detalhes">
+      <div class="diploma-det-item">
+        <strong>Carga horária</strong>
+        {{ curso.horas }}h
+      </div>
+      <div class="diploma-det-item">
+        <strong>Nível</strong>
+        {{ curso.nivel }}
+      </div>
+      <div class="diploma-det-item">
+        <strong>Data de conclusão</strong>
+        {{ conclusao[:10] }}
+      </div>
+      {% if nota_final %}
+      <div class="diploma-det-item">
+        <strong>Nota final</strong>
+        {{ nota_final }}/10
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="diploma-bottom">
+      <div class="diploma-assinatura">
+        <div class="diploma-assinatura-linha"></div>
+        <div class="diploma-assinatura-nome">Devora Plataforma</div>
+        <div class="diploma-assinatura-cargo">Coordenação Acadêmica</div>
+      </div>
+
+      <div class="diploma-badge">
+        <div class="diploma-badge-ring">🏅</div>
+        <div class="diploma-badge-text">Aprovado</div>
+      </div>
+
+      <div class="diploma-assinatura" style="text-align:right;">
+        <div class="diploma-assinatura-linha" style="margin-left:auto;"></div>
+        <div class="diploma-assinatura-nome">{{ curso.professor_nome or 'Devora' }}</div>
+        <div class="diploma-assinatura-cargo">Professor Responsável</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

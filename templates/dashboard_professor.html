@@ -1,0 +1,1120 @@
+{% extends "base.html" %}
+{% block title %}Painel Docente — Devora{% endblock %}
+{% block extra_css %}
+<style>
+/* ── VARS ─────────────────────────────────────────────────── */
+:root {
+  --ac: #4d9fff;
+  --ac-rgb: 0,85,255;
+  --ac-dim: rgba(0,85,255,.12);
+  --ac-border: rgba(0,85,255,.2);
+  --ac-border-h: rgba(0,85,255,.45);
+  --bg: #000410;
+  --bg-sb: linear-gradient(180deg,#00061a 0%,#000310 60%,#000208 100%);
+  --txt: rgba(180,210,255,.85);
+  --txt-dim: rgba(140,185,255,.4);
+  --txt-faint: rgba(120,170,255,.25);
+  --card-bg: rgba(0,8,28,.55);
+}
+
+/* ── RESET PAGE WRAPPER ───────────────────────────────────── */
+.page { max-width: 100%; padding: 0; }
+nav, footer { display: none !important; }
+
+/* ── SHELL ────────────────────────────────────────────────── */
+.prof-shell { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; background: var(--bg); }
+
+/* ── SIDEBAR ──────────────────────────────────────────────── */
+.prof-sb {
+  background: var(--bg-sb);
+  border-right: 1px solid var(--ac-border);
+  padding: 0 0 24px; position: fixed; width: 240px; height: 100vh;
+  overflow-y: auto; z-index: 50; display: flex; flex-direction: column;
+}
+.sb-brand {
+  padding: 22px 18px 18px;
+  border-bottom: 1px solid rgba(0,85,255,.1);
+  margin-bottom: 14px;
+}
+.sb-logo {
+  font-family: 'Bebas Neue', sans-serif; font-size: 1.8rem;
+  letter-spacing: .14em; color: white;
+  display: flex; align-items: center; gap: 0; line-height: 1;
+}
+.sb-logo span { color: var(--ac); }
+.sb-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  margin-top: 6px; padding: 3px 10px; border-radius: 100px;
+  background: var(--ac-dim); border: 1px solid var(--ac-border);
+  font-size: .58rem; letter-spacing: .12em; text-transform: uppercase; color: var(--ac);
+}
+.sb-badge-dot {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--ac); box-shadow: 0 0 6px var(--ac);
+  animation: blink 2.4s infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+.sb-section {
+  font-size: .56rem; text-transform: uppercase; letter-spacing: .16em;
+  color: rgba(0,85,255,.4); padding: 0 18px; margin: 10px 0 3px;
+}
+.sb-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 18px; margin: 1px 8px;
+  border-radius: 8px; color: var(--txt-dim); cursor: pointer;
+  transition: all .17s; font-size: .84rem;
+  border: 1px solid transparent; text-decoration: none;
+}
+.sb-item:hover { color: var(--txt); background: rgba(0,85,255,.07); }
+.sb-item.active {
+  color: var(--ac);
+  background: var(--ac-dim);
+  border-color: var(--ac-border);
+}
+.sb-icon { width: 18px; text-align: center; font-size: .85rem; flex-shrink: 0; }
+.sb-badge-cnt {
+  margin-left: auto;
+  background: rgba(77,159,255,.18); border: 1px solid rgba(77,159,255,.35);
+  color: var(--ac); font-size: .58rem; font-weight: 700;
+  padding: 1px 6px; border-radius: 100px;
+}
+.sb-bottom {
+  margin-top: auto; padding: 14px 8px 0;
+  border-top: 1px solid rgba(0,85,255,.08);
+}
+
+/* ── MAIN ─────────────────────────────────────────────────── */
+.prof-main { margin-left: 240px; display: flex; flex-direction: column; min-height: 100vh; background: var(--bg); }
+
+.prof-topbar {
+  position: sticky; top: 0; z-index: 40;
+  background: rgba(0,4,16,.92); backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--ac-border);
+  padding: 0 26px; height: 54px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.topbar-left { display: flex; align-items: center; gap: 10px; }
+.topbar-brand { font-family: 'Bebas Neue', sans-serif; font-size: .95rem; letter-spacing: .08em; color: var(--txt-faint); }
+.topbar-sep { color: var(--txt-faint); font-size: .8rem; }
+.topbar-title { font-family: 'Bebas Neue', sans-serif; font-size: .95rem; letter-spacing: .06em; color: var(--txt); }
+.topbar-right { display: flex; gap: 8px; align-items: center; }
+.topbar-user {
+  display: flex; align-items: center; gap: 7px;
+  font-size: .78rem; color: var(--txt-dim);
+}
+.topbar-user-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--ac); box-shadow: 0 0 8px rgba(77,159,255,.6);
+}
+.btn-home {
+  padding: 6px 12px; border-radius: 8px; font-size: .78rem;
+  background: var(--ac-dim); border: 1px solid var(--ac-border);
+  color: var(--txt-dim); cursor: pointer; text-decoration: none;
+  transition: all .2s;
+}
+.btn-home:hover { background: rgba(0,85,255,.18); color: var(--ac); }
+
+.prof-content { padding: 24px 26px; flex: 1; }
+
+/* ── PANELS ───────────────────────────────────────────────── */
+.panel { display: none; animation: fadeUp .28s ease both; }
+.panel.active { display: block; }
+
+/* ── OVERVIEW HERO ────────────────────────────────────────── */
+.overview-hero {
+  padding: 26px 28px; border-radius: 14px;
+  background: linear-gradient(135deg, rgba(0,85,255,.1) 0%, rgba(0,4,20,.7) 100%);
+  border: 1px solid var(--ac-border);
+  position: relative; overflow: hidden; margin-bottom: 22px;
+}
+.overview-hero::before {
+  content: ''; position: absolute; top: -80px; right: -60px;
+  width: 260px; height: 260px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(0,85,255,.1), transparent);
+}
+.overview-hero::after {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg,transparent,rgba(77,159,255,.35),transparent);
+}
+.hero-greeting { font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; color: var(--txt-dim); margin-bottom: 7px; }
+.hero-name { font-family: 'Bebas Neue', sans-serif; font-size: 2.2rem; letter-spacing: .05em; line-height: 1; margin-bottom: 5px; }
+.hero-name span { color: var(--ac); }
+.hero-sub { font-size: .82rem; color: var(--txt-dim); }
+
+/* ── STAT STRIP ───────────────────────────────────────────── */
+.stat-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 22px; }
+.stat-box {
+  background: var(--ac-dim); border: 1px solid var(--ac-border);
+  border-radius: 12px; padding: 16px 18px;
+  position: relative; overflow: hidden;
+  transition: border-color .2s, transform .2s;
+}
+.stat-box:hover { border-color: var(--ac-border-h); transform: translateY(-2px); }
+.stat-box::after {
+  content: ''; position: absolute; bottom: 0; right: 0;
+  width: 60px; height: 60px;
+  background: radial-gradient(circle, rgba(0,85,255,.08) 0%, transparent 70%);
+}
+.stat-ico { font-size: 1rem; margin-bottom: 10px; opacity: .8; }
+.stat-lbl { font-size: .58rem; text-transform: uppercase; letter-spacing: .14em; color: var(--txt-dim); margin-bottom: 3px; }
+.stat-val { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; letter-spacing: .04em; line-height: 1; color: var(--ac); }
+.stat-sub { font-size: .68rem; color: var(--txt-faint); margin-top: 3px; }
+
+/* ── SECTION HEADER ───────────────────────────────────────── */
+.sec-hd { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.sec-title { font-family: 'Bebas Neue', sans-serif; font-size: 1.2rem; letter-spacing: .05em; color: var(--txt); }
+.sec-label { font-size: .6rem; text-transform: uppercase; letter-spacing: .14em; color: var(--txt-dim); margin-bottom: 12px; display: block; }
+
+/* ── CURSO CARDS ──────────────────────────────────────────── */
+.cursos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.cc {
+  background: var(--card-bg); border: 1px solid var(--ac-border);
+  border-radius: 12px; overflow: hidden;
+  transition: border-color .2s, transform .2s; cursor: pointer;
+}
+.cc:hover { border-color: var(--ac-border-h); transform: translateY(-2px); }
+.cc-cover { width: 100%; height: 100px; object-fit: cover; display: block; background: var(--ac-dim); }
+.cc-cover-ph {
+  width: 100%; height: 100px;
+  background: linear-gradient(135deg, rgba(0,85,255,.1), rgba(0,4,20,.8));
+  display: flex; align-items: center; justify-content: center; font-size: 2rem;
+}
+.cc-body { padding: 14px 16px; }
+.cc-name { font-size: .9rem; font-weight: 600; margin-bottom: 3px; color: var(--txt); }
+.cc-meta { font-size: .72rem; color: var(--txt-dim); margin-bottom: 12px; }
+.cc-stats { display: flex; gap: 12px; margin-bottom: 12px; }
+.cc-stat { text-align: center; }
+.cc-stat-n { font-family: 'Bebas Neue', sans-serif; font-size: 1.3rem; color: var(--ac); line-height: 1; }
+.cc-stat-l { font-size: .6rem; color: var(--txt-dim); text-transform: uppercase; letter-spacing: .06em; }
+.cc-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.btn-o {
+  padding: 7px 12px; border-radius: 7px; font-size: .74rem; font-family: inherit;
+  background: var(--ac-dim); border: 1px solid var(--ac-border);
+  color: var(--ac); cursor: pointer; text-decoration: none;
+  transition: all .18s; display: flex; align-items: center; gap: 5px;
+}
+.btn-o:hover { background: rgba(0,85,255,.2); border-color: var(--ac-border-h); }
+.btn-o.primary { background: rgba(0,85,255,.18); border-color: rgba(0,85,255,.35); }
+
+/* ── TABLE ────────────────────────────────────────────────── */
+.glass-table {
+  background: var(--card-bg); border: 1px solid var(--ac-border);
+  border-radius: 12px; overflow: hidden;
+}
+.glass-table table { width: 100%; border-collapse: collapse; }
+.glass-table th {
+  padding: 11px 16px; text-align: left;
+  font-size: .62rem; text-transform: uppercase; letter-spacing: .12em;
+  color: var(--txt-dim);
+  border-bottom: 1px solid var(--ac-border);
+  background: var(--ac-dim);
+}
+.glass-table td {
+  padding: 11px 16px; border-bottom: 1px solid rgba(0,85,255,.07);
+  font-size: .83rem; color: var(--txt);
+}
+.glass-table tr:last-child td { border-bottom: none; }
+.glass-table tr:hover td { background: var(--ac-dim); }
+
+/* ── PRESENÇA PANEL ───────────────────────────────────────── */
+.presenca-container { display: grid; grid-template-columns: 280px 1fr; gap: 16px; }
+.curso-selector {
+  background: var(--card-bg); border: 1px solid var(--ac-border);
+  border-radius: 12px; padding: 16px; height: fit-content;
+}
+.curso-sel-item {
+  padding: 10px 12px; border-radius: 8px; cursor: pointer;
+  font-size: .83rem; color: var(--txt-dim);
+  border: 1px solid transparent; margin-bottom: 4px;
+  transition: all .17s;
+}
+.curso-sel-item:hover { background: rgba(0,85,255,.07); color: var(--txt); }
+.curso-sel-item.sel {
+  background: var(--ac-dim); border-color: var(--ac-border);
+  color: var(--ac);
+}
+.presenca-form {
+  background: var(--card-bg); border: 1px solid var(--ac-border);
+  border-radius: 12px; padding: 20px;
+}
+.date-row { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+.date-row input[type=date], select {
+  padding: 9px 14px; border-radius: 8px;
+  background: rgba(0,8,32,.65); border: 1px solid var(--ac-border);
+  color: var(--txt); font-family: inherit; font-size: .84rem; outline: none;
+}
+.date-row input[type=date]:focus { border-color: var(--ac); }
+.aluno-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 14px; border-radius: 8px; margin-bottom: 6px;
+  background: var(--ac-dim); border: 1px solid rgba(0,85,255,.08);
+  transition: background .18s;
+}
+.aluno-row:hover { background: rgba(0,85,255,.1); }
+.aluno-nome { font-size: .85rem; color: var(--txt); }
+.toggle-pres { position: relative; width: 44px; height: 24px; cursor: pointer; }
+.toggle-pres input { opacity: 0; width: 0; height: 0; }
+.toggle-track {
+  position: absolute; inset: 0; border-radius: 100px;
+  background: rgba(255,60,60,.2); border: 1px solid rgba(255,60,60,.3);
+  transition: all .25s;
+}
+.toggle-pres input:checked ~ .toggle-track {
+  background: rgba(0,85,255,.3); border-color: rgba(0,85,255,.5);
+}
+.toggle-thumb {
+  position: absolute; left: 3px; top: 3px;
+  width: 16px; height: 16px; border-radius: 50%;
+  background: rgba(255,80,80,.7); transition: all .25s;
+}
+.toggle-pres input:checked ~ .toggle-track .toggle-thumb {
+  left: 23px; background: var(--ac);
+}
+
+/* ── MENSAGENS ────────────────────────────────────────────── */
+.msg-compose {
+  background: var(--card-bg); border: 1px solid var(--ac-border);
+  border-radius: 12px; padding: 20px; margin-bottom: 16px;
+}
+.form-group { margin-bottom: 14px; }
+.form-label { display: block; font-size: .68rem; text-transform: uppercase; letter-spacing: .1em; color: var(--txt-dim); margin-bottom: 6px; }
+.form-input, .form-select, .form-textarea {
+  width: 100%; padding: 10px 14px; border-radius: 8px;
+  background: rgba(0,8,32,.65); border: 1px solid var(--ac-border);
+  color: var(--txt); font-family: inherit; font-size: .85rem;
+  outline: none; transition: border-color .2s;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--ac); box-shadow: 0 0 0 3px rgba(0,85,255,.1); }
+.form-input::placeholder, .form-textarea::placeholder { color: var(--txt-faint); }
+.form-textarea { resize: vertical; min-height: 90px; }
+.form-select option { background: #000820; color: var(--txt); }
+
+.msg-card {
+  padding: 14px 16px; background: var(--card-bg); border: 1px solid rgba(0,85,255,.1);
+  border-radius: 10px; margin-bottom: 8px; transition: border-color .18s;
+}
+.msg-card:hover { border-color: var(--ac-border-h); }
+.msg-card.unread { border-color: var(--ac-border); background: var(--ac-dim); }
+.msg-from { font-size: .72rem; color: var(--txt-dim); margin-bottom: 4px; }
+.msg-subj { font-size: .88rem; font-weight: 600; color: var(--txt); margin-bottom: 4px; }
+.msg-body { font-size: .8rem; color: var(--txt-dim); line-height: 1.5; }
+.msg-date { font-size: .68rem; color: var(--txt-faint); margin-top: 6px; }
+.unread-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--ac); box-shadow: 0 0 6px rgba(77,159,255,.5);
+  display: inline-block; margin-right: 7px;
+}
+
+/* ── SUPORTE ──────────────────────────────────────────────── */
+.ticket-card {
+  padding: 16px 18px; background: var(--card-bg); border: 1px solid rgba(0,85,255,.1);
+  border-radius: 12px; margin-bottom: 10px; transition: border-color .18s;
+}
+.ticket-card:hover { border-color: var(--ac-border-h); }
+.ticket-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.ticket-assunto { font-size: .9rem; font-weight: 600; color: var(--txt); }
+.ticket-desc { font-size: .8rem; color: var(--txt-dim); margin-bottom: 8px; line-height: 1.5; }
+.ticket-meta { font-size: .7rem; color: var(--txt-faint); }
+.badge-status { padding: 3px 10px; border-radius: 100px; font-size: .62rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
+.badge-aberto { background: var(--ac-dim); border: 1px solid var(--ac-border); color: var(--ac); }
+.badge-resolvido { background: rgba(0,200,100,.1); border: 1px solid rgba(0,200,100,.25); color: #00c864; }
+.badge-prio-alta { background: rgba(255,60,60,.12); border: 1px solid rgba(255,60,60,.25); color: #ff6060; }
+.badge-prio-normal { background: var(--ac-dim); border: 1px solid var(--ac-border); color: var(--ac); }
+.badge-prio-baixa { background: rgba(0,85,255,.06); border: 1px solid rgba(0,85,255,.15); color: rgba(140,190,255,.6); }
+.ticket-resposta {
+  margin-top: 10px; padding: 10px 14px; border-radius: 8px;
+  background: rgba(0,200,100,.06); border: 1px solid rgba(0,200,100,.15);
+  font-size: .8rem; color: rgba(180,255,200,.7);
+}
+
+/* ── MODAL ────────────────────────────────────────────────── */
+.modal-ov { position: fixed; inset: 0; background: rgba(0,0,0,.82); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; z-index: 200; padding: 20px; }
+.modal-ov.open { display: flex; }
+.modal {
+  background: linear-gradient(160deg,#000c24 0%,#000410 100%);
+  border: 1px solid var(--ac-border); border-radius: 16px;
+  padding: 26px; width: 100%; max-width: 520px;
+  max-height: 88vh; overflow-y: auto;
+  animation: scaleIn .2s ease;
+  box-shadow: 0 32px 80px rgba(0,30,80,.5);
+}
+.modal-hd { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--ac-border); }
+.modal-title { font-family: 'Bebas Neue', sans-serif; font-size: 1.3rem; letter-spacing: .05em; color: var(--ac); }
+.modal-close { background: none; border: none; color: var(--txt-dim); font-size: 1rem; cursor: pointer; padding: 5px 9px; border-radius: 7px; transition: color .2s; }
+.modal-close:hover { color: var(--txt); }
+.modal-ft { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--ac-border); }
+
+/* ── BTNS MAIN ────────────────────────────────────────────── */
+.btn-primary {
+  padding: 10px 20px; border-radius: 9px; font-size: .85rem; font-family: inherit; font-weight: 600;
+  background: rgba(0,85,255,.2); border: 1px solid rgba(0,85,255,.4);
+  color: var(--ac); cursor: pointer; transition: all .18s; display: inline-flex; align-items: center; gap: 7px;
+}
+.btn-primary:hover { background: rgba(0,85,255,.32); border-color: var(--ac); box-shadow: 0 0 20px rgba(0,85,255,.2); }
+.btn-ghost {
+  padding: 10px 16px; border-radius: 9px; font-size: .83rem; font-family: inherit;
+  background: transparent; border: 1px solid var(--ac-border);
+  color: var(--txt-dim); cursor: pointer; transition: all .18s;
+}
+.btn-ghost:hover { border-color: var(--ac-border-h); color: var(--txt); }
+.btn-sm { padding: 6px 12px; font-size: .74rem; }
+
+/* ── TOAST ────────────────────────────────────────────────── */
+.toast-wrap { position: fixed; bottom: 22px; right: 22px; z-index: 999; display: flex; flex-direction: column; gap: 7px; }
+.toast {
+  background: rgba(0,4,20,.97); border: 1px solid var(--ac-border);
+  border-radius: 10px; padding: 12px 18px; font-size: .83rem;
+  box-shadow: 0 12px 40px rgba(0,0,0,.5);
+  animation: slideRight .25s ease;
+  max-width: 300px; display: flex; align-items: center; gap: 9px;
+  color: var(--txt);
+}
+.toast.success { border-color: rgba(0,200,100,.25); }
+.toast.success::before { content: '✓'; color: #00c864; font-weight: 700; }
+.toast.error { border-color: rgba(255,60,60,.25); color: #ff6060; }
+.toast.error::before { content: '✕'; font-weight: 700; }
+
+/* ── EMPTY STATE ──────────────────────────────────────────── */
+.empty-state { padding: 40px; text-align: center; color: var(--txt-dim); font-size: .85rem; }
+.empty-ico { font-size: 2.2rem; margin-bottom: 12px; opacity: .5; }
+
+/* ── PROVA CARD ───────────────────────────────────────────── */
+.prova-card {
+  padding: 16px 18px; background: var(--card-bg); border: 1px solid rgba(0,85,255,.1);
+  border-radius: 12px; margin-bottom: 10px;
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  transition: border-color .18s, transform .18s;
+}
+.prova-card:hover { border-color: var(--ac-border-h); transform: translateX(3px); }
+.prova-card-left { flex: 1; min-width: 0; }
+.prova-titulo { font-size: .9rem; font-weight: 600; color: var(--txt); margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.prova-meta { font-size: .72rem; color: var(--txt-dim); }
+.prova-card-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.prova-nota-min { font-size: .72rem; color: var(--txt-dim); padding: 3px 9px; border-radius: 100px; background: var(--ac-dim); border: 1px solid var(--ac-border); }
+
+/* ── ANIMATIONS ───────────────────────────────────────────── */
+@keyframes fadeUp { from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none} }
+@keyframes scaleIn { from{opacity:0;transform:scale(.95)}to{opacity:1;transform:none} }
+@keyframes slideRight { from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none} }
+
+/* ── RESPONSIVE ───────────────────────────────────────────── */
+@media(max-width:960px) {
+  .prof-shell { grid-template-columns: 1fr; }
+  .prof-sb { position: static; width: 100%; height: auto; flex-direction: row; flex-wrap: wrap; padding: 10px 14px; }
+  .sb-brand { border: none; margin-bottom: 0; padding: 0; margin-right: 14px; }
+  .sb-section { display: none; }
+  .prof-main { margin-left: 0; }
+  .stat-strip { grid-template-columns: 1fr 1fr; }
+  .presenca-container { grid-template-columns: 1fr; }
+}
+@media(max-width:600px) {
+  .stat-strip { grid-template-columns: 1fr 1fr; }
+  .prof-content { padding: 14px 16px; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="prof-shell">
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="prof-sb">
+    <div class="sb-brand">
+      <div class="sb-logo">DEV<span>ORA</span></div>
+      <div class="sb-badge">
+        <span class="sb-badge-dot"></span>
+        Painel Docente
+      </div>
+    </div>
+
+    <div class="sb-section">Principal</div>
+    <div class="sb-item active" onclick="showPanel('overview', this)">
+      <span class="sb-icon">⬡</span> Visão Geral
+    </div>
+    <div class="sb-item" onclick="showPanel('cursos', this)">
+      <span class="sb-icon">◈</span> Meus Cursos
+    </div>
+
+    <div class="sb-section">Gestão</div>
+    <div class="sb-item" onclick="showPanel('presenca', this)">
+      <span class="sb-icon">📋</span> Lançar Presença
+    </div>
+    <div class="sb-item" onclick="showPanel('alunos', this)">
+      <span class="sb-icon">◎</span> Meus Alunos
+    </div>
+    <div class="sb-item" onclick="showPanel('provas', this)">
+      <span class="sb-icon">📝</span> Provas
+    </div>
+
+    <div class="sb-section">Comunicação</div>
+    <div class="sb-item" onclick="showPanel('mensagens', this)" id="sb-msgs">
+      <span class="sb-icon">✉</span> Mensagens
+      <span id="badge-msgs" class="sb-badge-cnt" style="display:none">0</span>
+    </div>
+    <div class="sb-item" onclick="showPanel('suporte', this)" id="sb-suporte">
+      <span class="sb-icon">🎯</span> Suporte
+      <span id="badge-suporte" class="sb-badge-cnt" style="display:none">!</span>
+    </div>
+
+    <div class="sb-bottom">
+      <a href="/logout" class="sb-item" style="color:rgba(255,100,80,.6);margin:0;">
+        <span class="sb-icon">↩</span> Sair
+      </a>
+    </div>
+  </aside>
+
+  <!-- ── MAIN ── -->
+  <div class="prof-main">
+    <div class="prof-topbar">
+      <div class="topbar-left">
+        <span class="topbar-brand">Devora</span>
+        <span class="topbar-sep">/</span>
+        <span class="topbar-title" id="pageTitle">Visão Geral</span>
+      </div>
+      <div class="topbar-right">
+        <div class="topbar-user">
+          <span class="topbar-user-dot"></span>
+          {{ session.user_nome.split()[0] }} · Docente
+        </div>
+        <a href="/" class="btn-home">🏠</a>
+      </div>
+    </div>
+
+    <div class="prof-content">
+
+      <!-- ── OVERVIEW ── -->
+      <div class="panel active" id="panel-overview">
+        <div class="overview-hero">
+          <div class="hero-greeting">Painel Docente</div>
+          <div class="hero-name">Olá, <span>{{ session.user_nome.split()[0] }}</span></div>
+          <div class="hero-sub">Gerencie seus cursos, alunos, presenças e avaliações.</div>
+        </div>
+
+        <div class="stat-strip">
+          <div class="stat-box">
+            <div class="stat-ico">◈</div>
+            <div class="stat-lbl">Cursos</div>
+            <div class="stat-val">{{ cursos|length }}</div>
+            <div class="stat-sub">atribuídos a você</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-ico">◎</div>
+            <div class="stat-lbl">Alunos</div>
+            <div class="stat-val">{{ total_alunos }}</div>
+            <div class="stat-sub">matriculados</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-ico">✉</div>
+            <div class="stat-lbl">Mensagens</div>
+            <div class="stat-val" id="ov-msgs">—</div>
+            <div class="stat-sub">não lidas</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-ico">🎯</div>
+            <div class="stat-lbl">Chamados</div>
+            <div class="stat-val" id="ov-tickets">—</div>
+            <div class="stat-sub">em aberto</div>
+          </div>
+        </div>
+
+        <span class="sec-label">Acesso rápido</span>
+        <div class="cursos-grid">
+          {% for c in cursos %}
+          <div class="cc">
+            {% if c.cover_img %}
+              <img class="cc-cover" src="/covers/{{ c.cover_img }}" alt="{{ c.titulo }}"
+                   onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+              <div class="cc-cover-ph" style="display:none">{{ c.icone }}</div>
+            {% else %}
+              <div class="cc-cover-ph">{{ c.icone }}</div>
+            {% endif %}
+            <div class="cc-body">
+              <div class="cc-name">{{ c.titulo }}</div>
+              <div class="cc-meta">{{ c.tag }} · {{ c.nivel }}</div>
+              <div class="cc-actions">
+                <a href="/professor/alunos/{{ c.id }}" class="btn-o">👥 Alunos</a>
+                <a href="/professor/provas/{{ c.id }}" class="btn-o">📝 Provas</a>
+                <button class="btn-o" onclick="abrirPresenca({{ c.id }})">📋 Presença</button>
+              </div>
+            </div>
+          </div>
+          {% else %}
+          <div class="empty-state" style="grid-column:1/-1">
+            <div class="empty-ico">📚</div>
+            <p>Nenhum curso atribuído.</p>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- ── CURSOS ── -->
+      <div class="panel" id="panel-cursos">
+        <div class="sec-hd">
+          <div class="sec-title">Meus Cursos</div>
+        </div>
+        <div class="cursos-grid">
+          {% for c in cursos %}
+          <div class="cc">
+            {% if c.cover_img %}
+              <img class="cc-cover" src="/covers/{{ c.cover_img }}" alt="{{ c.titulo }}"
+                   onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+              <div class="cc-cover-ph" style="display:none">{{ c.icone }}</div>
+            {% else %}
+              <div class="cc-cover-ph">{{ c.icone }}</div>
+            {% endif %}
+            <div class="cc-body">
+              <div class="cc-name">{{ c.titulo }}</div>
+              <div class="cc-meta">{{ c.tag }} · {{ c.nivel }} · {{ c.horas }}h</div>
+              <div class="cc-actions">
+                <a href="/professor/alunos/{{ c.id }}" class="btn-o primary">👥 Ver alunos</a>
+                <button class="btn-o" onclick="abrirPresenca({{ c.id }})">📋 Presença</button>
+                <a href="/professor/provas/{{ c.id }}" class="btn-o">📝 Provas</a>
+                <a href="/professor/mensagem" class="btn-o">✉ Mensagem</a>
+              </div>
+            </div>
+          </div>
+          {% else %}
+          <div class="empty-state" style="grid-column:1/-1">
+            <div class="empty-ico">📚</div>
+            <p>Nenhum curso atribuído a você.</p>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- ── PRESENÇA ── -->
+      <div class="panel" id="panel-presenca">
+        <div class="sec-hd">
+          <div class="sec-title">Lançar Presença</div>
+        </div>
+        <div class="presenca-container">
+          <div class="curso-selector">
+            <div class="sec-label">Selecione o curso</div>
+            {% for c in cursos %}
+            <div class="curso-sel-item {% if loop.first %}sel{% endif %}"
+                 onclick="selecionarCurso(this, {{ c.id }})" data-cid="{{ c.id }}">
+              {{ c.icone }} {{ c.titulo }}
+            </div>
+            {% else %}
+            <div style="color:rgba(140,185,255,.35);font-size:.8rem;padding:8px;">Nenhum curso disponível.</div>
+            {% endfor %}
+          </div>
+
+          <div class="presenca-form" id="presenca-form">
+            <div class="date-row">
+              <div>
+                <label class="form-label">Data da aula</label>
+                <input type="date" id="presenca-data" value="">
+              </div>
+              <button class="btn-primary" style="margin-top:20px;" onclick="salvarPresenca()">💾 Salvar presença</button>
+            </div>
+            <div id="alunos-lista">
+              <div class="empty-state">
+                <div class="empty-ico">📋</div>
+                <p>Selecione um curso para ver os alunos.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── ALUNOS ── -->
+      <div class="panel" id="panel-alunos">
+        <div class="sec-hd">
+          <div class="sec-title">Meus Alunos</div>
+          <div>
+            <select id="filtro-curso-alunos" class="form-select" style="width:auto;" onchange="filtrarAlunos()">
+              <option value="">Todos os cursos</option>
+              {% for c in cursos %}
+              <option value="{{ c.id }}">{{ c.titulo }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="glass-table">
+          <table>
+            <thead>
+              <tr>
+                <th>Aluno</th>
+                <th>Curso</th>
+                <th>Presença</th>
+                <th>Nota</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-alunos">
+              <tr><td colspan="5" class="empty-state">Carregando...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── PROVAS ── -->
+      <div class="panel" id="panel-provas">
+        <div class="sec-hd">
+          <div class="sec-title">Provas</div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <select id="filtro-curso-provas" class="form-select" style="width:auto;" onchange="carregarProvas()">
+              <option value="">Todos os cursos</option>
+              {% for c in cursos %}
+              <option value="{{ c.id }}">{{ c.titulo }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <!-- Curso cards com link para gerenciar -->
+        <div class="cursos-grid" style="margin-bottom:20px;">
+          {% for c in cursos %}
+          <a href="/professor/provas/{{ c.id }}" class="cc" style="text-decoration:none;">
+            {% if c.cover_img %}
+              <img class="cc-cover" src="/covers/{{ c.cover_img }}" alt="{{ c.titulo }}"
+                   onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+              <div class="cc-cover-ph" style="display:none;height:80px;">{{ c.icone }}</div>
+            {% else %}
+              <div class="cc-cover-ph" style="height:80px;font-size:1.6rem;">{{ c.icone }}</div>
+            {% endif %}
+            <div class="cc-body">
+              <div class="cc-name">{{ c.titulo }}</div>
+              <div class="cc-meta">{{ c.tag }} · {{ c.nivel }}</div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px;">
+                <span class="provas-count-{{ c.id }}" style="font-size:.72rem;color:rgba(140,185,255,.4);">carregando…</span>
+                <div class="btn-o primary" style="width:fit-content;font-size:.74rem;padding:6px 12px;">📝 Gerenciar →</div>
+              </div>
+            </div>
+          </a>
+          {% else %}
+          <div class="empty-state" style="grid-column:1/-1">
+            <div class="empty-ico">📝</div>
+            <p>Nenhum curso atribuído para criar provas.</p>
+          </div>
+          {% endfor %}
+        </div>
+        <!-- Lista de provas existentes -->
+        <div class="sec-hd" style="margin-top:4px;">
+          <div class="sec-title" style="font-size:1rem;color:rgba(140,185,255,.6);">Provas Criadas</div>
+        </div>
+        <div id="provas-lista">
+          <div class="empty-state"><div class="empty-ico">⏳</div><p>Carregando provas...</p></div>
+        </div>
+      </div>
+
+      <!-- ── MENSAGENS ── -->
+      <div class="panel" id="panel-mensagens">
+        <div class="sec-hd">
+          <div class="sec-title">Mensagens</div>
+          <button class="btn-primary btn-sm" onclick="openModal('modalMsg')">✉ Nova mensagem</button>
+        </div>
+
+        <div class="sec-label">Caixa de entrada</div>
+        <div id="inbox-container">
+          <div class="empty-state"><div class="empty-ico">✉</div><p>Carregando...</p></div>
+        </div>
+      </div>
+
+      <!-- ── SUPORTE ── -->
+      <div class="panel" id="panel-suporte">
+        <div class="sec-hd">
+          <div class="sec-title">Chamados de Suporte</div>
+          <button class="btn-primary btn-sm" onclick="openModal('modalTicket')">🎯 Abrir chamado</button>
+        </div>
+        <div id="tickets-container">
+          <div class="empty-state"><div class="empty-ico">🎯</div><p>Carregando...</p></div>
+        </div>
+      </div>
+
+    </div><!-- /prof-content -->
+  </div><!-- /prof-main -->
+</div><!-- /prof-shell -->
+
+<!-- TOAST -->
+<div class="toast-wrap" id="toast-wrap"></div>
+
+<!-- MODAL: NOVA MENSAGEM -->
+<div class="modal-ov" id="modalMsg">
+  <div class="modal">
+    <div class="modal-hd">
+      <div class="modal-title">Nova Mensagem</div>
+      <button class="modal-close" onclick="closeModal('modalMsg')">✕</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Para (aluno)</label>
+      <select id="msg-para" class="form-select">
+        {% for c in cursos %}
+          <!-- populated via JS -->
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Assunto</label>
+      <input type="text" id="msg-assunto" class="form-input" placeholder="Assunto da mensagem">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Mensagem</label>
+      <textarea id="msg-corpo" class="form-textarea" placeholder="Escreva sua mensagem..."></textarea>
+    </div>
+    <div class="modal-ft">
+      <button class="btn-ghost" onclick="closeModal('modalMsg')">Cancelar</button>
+      <button class="btn-primary" onclick="enviarMensagem()">✉ Enviar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: NOVO CHAMADO -->
+<div class="modal-ov" id="modalTicket">
+  <div class="modal">
+    <div class="modal-hd">
+      <div class="modal-title">Abrir Chamado de Suporte</div>
+      <button class="modal-close" onclick="closeModal('modalTicket')">✕</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Assunto</label>
+      <input type="text" id="ticket-assunto" class="form-input" placeholder="Descreva o problema brevemente">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Descrição detalhada</label>
+      <textarea id="ticket-desc" class="form-textarea" placeholder="Explique o problema com mais detalhes..."></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Prioridade</label>
+      <select id="ticket-prio" class="form-select">
+        <option value="baixa">🟦 Baixa</option>
+        <option value="normal" selected>🟧 Normal</option>
+        <option value="alta">🔴 Alta</option>
+      </select>
+    </div>
+    <div class="modal-ft">
+      <button class="btn-ghost" onclick="closeModal('modalTicket')">Cancelar</button>
+      <button class="btn-primary" onclick="abrirChamado()">🎯 Enviar chamado</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────
+const CURSOS = {{ cursos | tojson }};
+let presencaCursoId = CURSOS.length > 0 ? CURSOS[0].id : null;
+let presencaAlunos  = [];
+
+// ── PANELS ────────────────────────────────────────────────
+function showPanel(id, el) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  document.querySelectorAll('.sb-item').forEach(i => i.classList.remove('active'));
+  if (el) el.classList.add('active');
+  const t = {
+    overview: 'Visão Geral', cursos: 'Meus Cursos',
+    presenca: 'Lançar Presença', alunos: 'Meus Alunos',
+    provas: 'Provas', mensagens: 'Mensagens', suporte: 'Suporte'
+  };
+  document.getElementById('pageTitle').textContent = t[id] || id;
+
+  if (id === 'mensagens') carregarInbox();
+  if (id === 'suporte')   carregarTickets();
+  if (id === 'alunos')    carregarAlunos();
+  if (id === 'provas')    carregarProvas();
+  if (id === 'presenca' && presencaCursoId) carregarAlunosPresenca(presencaCursoId);
+}
+
+// ── MODALS ────────────────────────────────────────────────
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-ov').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) closeModal(m.id); });
+});
+
+// ── TOAST ─────────────────────────────────────────────────
+function toast(msg, type='success') {
+  const t = document.createElement('div');
+  t.className = 'toast ' + type;
+  t.textContent = msg;
+  document.getElementById('toast-wrap').appendChild(t);
+  setTimeout(() => t.remove(), 3200);
+}
+
+// ── DATE DEFAULT ──────────────────────────────────────────
+document.getElementById('presenca-data').value = new Date().toISOString().slice(0,10);
+
+// ── PRESENÇA ──────────────────────────────────────────────
+function abrirPresenca(cid) {
+  presencaCursoId = cid;
+  document.querySelectorAll('.curso-sel-item').forEach(el => {
+    el.classList.toggle('sel', parseInt(el.dataset.cid) === cid);
+  });
+  showPanel('presenca', document.querySelector('.sb-item[onclick*="presenca"]'));
+  carregarAlunosPresenca(cid);
+}
+
+function selecionarCurso(el, cid) {
+  presencaCursoId = cid;
+  document.querySelectorAll('.curso-sel-item').forEach(x => x.classList.remove('sel'));
+  el.classList.add('sel');
+  carregarAlunosPresenca(cid);
+}
+
+function carregarAlunosPresenca(cid) {
+  fetch('/professor/api/alunos/' + cid)
+    .then(r => r.json())
+    .then(res => {
+      presencaAlunos = res.alunos || [];
+      const container = document.getElementById('alunos-lista');
+      if (presencaAlunos.length === 0) {
+        container.innerHTML = '<div class="empty-state"><div class="empty-ico">👥</div><p>Nenhum aluno matriculado.</p></div>';
+        return;
+      }
+      container.innerHTML = presencaAlunos.map(a => `
+        <div class="aluno-row">
+          <span class="aluno-nome">${a.nome}</span>
+          <label class="toggle-pres">
+            <input type="checkbox" id="p${a.id}" checked>
+            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+          </label>
+        </div>
+      `).join('');
+    }).catch(() => toast('Erro ao carregar alunos.', 'error'));
+}
+
+function salvarPresenca() {
+  const data_aula = document.getElementById('presenca-data').value;
+  if (!data_aula) { toast('Selecione a data da aula.', 'error'); return; }
+  if (!presencaCursoId) { toast('Selecione um curso.', 'error'); return; }
+
+  const registros = presencaAlunos.map(a => ({
+    aluno_id: a.id,
+    presente: document.getElementById('p' + a.id)?.checked ? 1 : 0
+  }));
+
+  fetch('/professor/api/presenca', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ curso_id: presencaCursoId, data: data_aula, registros })
+  })
+    .then(r => r.json())
+    .then(res => {
+      if (res.ok) toast('Presença salva com sucesso!');
+      else toast(res.erro || 'Erro ao salvar.', 'error');
+    }).catch(() => toast('Falha de conexão.', 'error'));
+}
+
+// ── PROVAS ───────────────────────────────────────────────
+function carregarProvas() {
+  const cid = document.getElementById('filtro-curso-provas')?.value || '';
+  const container = document.getElementById('provas-lista');
+  container.innerHTML = '<div class="empty-state"><div class="empty-ico">⏳</div><p>Carregando...</p></div>';
+
+  const cursos = CURSOS;
+  if (!cursos || cursos.length === 0) {
+    container.innerHTML = '<div class="empty-state"><div class="empty-ico">📝</div><p>Nenhum curso atribuído.</p></div>';
+    return;
+  }
+
+  // Fetch provas for each course (or filtered)
+  const cursosAlvo = cid ? cursos.filter(c => c.id == cid) : cursos;
+  const promises = cursosAlvo.map(c =>
+    fetch(`/professor/api/provas/${c.id}`)
+      .then(r => r.json())
+      .then(res => ({ curso: c, provas: res.provas || [] }))
+      .catch(() => ({ curso: c, provas: [] }))
+  );
+
+  Promise.all(promises).then(results => {
+    // Update count badges on course cards
+    results.forEach(({ curso, provas }) => {
+      const el = document.querySelector(`.provas-count-${curso.id}`);
+      if (el) el.textContent = provas.length === 0 ? 'Sem provas' : `${provas.length} prova${provas.length > 1 ? 's' : ''}`;
+    });
+
+    const todas = results.flatMap(({ curso, provas }) =>
+      provas.map(p => ({ ...p, curso_titulo: curso.titulo, curso_id: curso.id, curso_icone: curso.icone }))
+    );
+
+    if (todas.length === 0) {
+      container.innerHTML = `<div class="empty-state">
+        <div class="empty-ico">📝</div>
+        <p>Nenhuma prova criada ainda.<br><span style="font-size:.75rem;opacity:.6">Clique em "Gerenciar →" em um curso para criar provas.</span></p>
+      </div>`;
+      return;
+    }
+
+    container.innerHTML = todas.map(p => `
+      <div class="prova-card">
+        <div class="prova-card-left">
+          <div class="prova-titulo">📝 ${p.titulo}</div>
+          <div class="prova-meta">${p.curso_icone} ${p.curso_titulo} ${p.descricao ? '· ' + p.descricao : ''}</div>
+        </div>
+        <div class="prova-card-right">
+          <span class="prova-nota-min">Mín. ${p.nota_minima ?? 7}</span>
+          <a href="/professor/provas/${p.curso_id}" class="btn-o" style="font-size:.74rem;">✏ Editar</a>
+        </div>
+      </div>
+    `).join('');
+  });
+}
+
+// ── ALUNOS ────────────────────────────────────────────────
+function carregarAlunos() {
+  const cid = document.getElementById('filtro-curso-alunos').value;
+  const url = cid ? '/professor/api/todos-alunos?curso_id=' + cid : '/professor/api/todos-alunos';
+  fetch(url)
+    .then(r => r.json())
+    .then(res => {
+      const tbody = document.getElementById('tbody-alunos');
+      const alunos = res.alunos || [];
+      if (alunos.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5"><div class="empty-state"><div class="empty-ico">◎</div><p>Nenhum aluno encontrado.</p></div></td></tr>';
+        return;
+      }
+      tbody.innerHTML = alunos.map(a => {
+        const pct = a.total_dias > 0 ? Math.round(a.presencas / a.total_dias * 100) : 100;
+        const pctColor = pct >= 75 ? '#00c864' : pct >= 50 ? '#4d9fff' : '#ff6060';
+        return `<tr>
+          <td><strong style="color:rgba(180,210,255,.9)">${a.nome}</strong><br><span style="font-size:.72rem;color:rgba(140,185,255,.4)">${a.email}</span></td>
+          <td style="color:rgba(140,185,255,.5);font-size:.78rem">${a.curso_titulo}</td>
+          <td><span style="color:${pctColor};font-weight:700">${pct}%</span> <span style="color:rgba(120,170,255,.3);font-size:.72rem">(${a.presencas}/${a.total_dias})</span></td>
+          <td><span style="color:#4d9fff;font-weight:600">${a.nota !== null ? a.nota : '—'}</span></td>
+          <td><span class="badge-status ${a.concluido ? 'badge-resolvido' : 'badge-aberto'}">${a.concluido ? 'Concluído' : 'Em curso'}</span></td>
+        </tr>`;
+      }).join('');
+    }).catch(() => toast('Erro ao carregar alunos.', 'error'));
+}
+
+function filtrarAlunos() { carregarAlunos(); }
+
+// ── MENSAGENS ─────────────────────────────────────────────
+function carregarInbox() {
+  fetch('/professor/api/inbox')
+    .then(r => r.json())
+    .then(res => {
+      const container = document.getElementById('inbox-container');
+      const msgs = res.mensagens || [];
+      const naoLidas = msgs.filter(m => !m.lida).length;
+      const badge = document.getElementById('badge-msgs');
+      const ovMsgs = document.getElementById('ov-msgs');
+      if (naoLidas > 0) { badge.textContent = naoLidas; badge.style.display = 'inline'; }
+      else { badge.style.display = 'none'; }
+      if (ovMsgs) ovMsgs.textContent = naoLidas;
+      if (msgs.length === 0) {
+        container.innerHTML = '<div class="empty-state"><div class="empty-ico">✉</div><p>Nenhuma mensagem recebida.</p></div>';
+        return;
+      }
+      container.innerHTML = msgs.map(m => `
+        <div class="msg-card ${!m.lida ? 'unread' : ''}">
+          <div class="msg-from">${!m.lida ? '<span class="unread-dot"></span>' : ''}De: <strong>${m.de_nome}</strong></div>
+          <div class="msg-subj">${m.assunto || '(sem assunto)'}</div>
+          <div class="msg-body">${m.corpo}</div>
+          <div class="msg-date">${m.enviada_em ? m.enviada_em.slice(0,16).replace('T',' ') : ''}</div>
+        </div>
+      `).join('');
+    }).catch(() => {});
+}
+
+// Populate alunos select in message modal
+fetch('/professor/api/todos-alunos')
+  .then(r => r.json())
+  .then(res => {
+    const sel = document.getElementById('msg-para');
+    (res.alunos || []).forEach(a => {
+      const o = document.createElement('option');
+      o.value = a.id;
+      o.textContent = a.nome + ' — ' + a.curso_titulo;
+      sel.appendChild(o);
+    });
+  }).catch(() => {});
+
+function enviarMensagem() {
+  const para_id = document.getElementById('msg-para').value;
+  const assunto = document.getElementById('msg-assunto').value.trim();
+  const corpo   = document.getElementById('msg-corpo').value.trim();
+  if (!para_id || !corpo) { toast('Selecione o destinatário e escreva a mensagem.', 'error'); return; }
+  fetch('/professor/api/mensagem', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ para_id, assunto, corpo })
+  })
+    .then(r => r.json())
+    .then(res => {
+      if (res.ok) {
+        toast('Mensagem enviada!');
+        closeModal('modalMsg');
+        document.getElementById('msg-assunto').value = '';
+        document.getElementById('msg-corpo').value = '';
+      } else toast(res.erro || 'Erro ao enviar.', 'error');
+    }).catch(() => toast('Falha de conexão.', 'error'));
+}
+
+// ── SUPORTE ───────────────────────────────────────────────
+function carregarTickets() {
+  fetch('/professor/api/chamados')
+    .then(r => r.json())
+    .then(res => {
+      const container = document.getElementById('tickets-container');
+      const tickets = res.chamados || [];
+      const abertos = tickets.filter(t => t.status === 'aberto').length;
+      const badge = document.getElementById('badge-suporte');
+      const ovTickets = document.getElementById('ov-tickets');
+      if (abertos > 0) { badge.textContent = abertos; badge.style.display = 'inline'; }
+      else { badge.style.display = 'none'; }
+      if (ovTickets) ovTickets.textContent = abertos;
+      if (tickets.length === 0) {
+        container.innerHTML = '<div class="empty-state"><div class="empty-ico">🎯</div><p>Nenhum chamado registrado.</p></div>';
+        return;
+      }
+      const prioMap = { alta: 'badge-prio-alta', normal: 'badge-prio-normal', baixa: 'badge-prio-baixa' };
+      container.innerHTML = tickets.map(t => `
+        <div class="ticket-card">
+          <div class="ticket-top">
+            <div class="ticket-assunto">${t.assunto}</div>
+            <div style="display:flex;gap:6px;flex-shrink:0;">
+              <span class="badge-status ${prioMap[t.prioridade] || 'badge-prio-normal'}">${t.prioridade}</span>
+              <span class="badge-status ${t.status === 'resolvido' ? 'badge-resolvido' : 'badge-aberto'}">${t.status}</span>
+            </div>
+          </div>
+          <div class="ticket-desc">${t.descricao}</div>
+          <div class="ticket-meta">Aberto em ${t.criado_em ? t.criado_em.slice(0,10) : ''}</div>
+          ${t.resposta ? `<div class="ticket-resposta">💬 Admin: ${t.resposta}</div>` : ''}
+        </div>
+      `).join('');
+    }).catch(() => {});
+}
+
+function abrirChamado() {
+  const assunto = document.getElementById('ticket-assunto').value.trim();
+  const descricao = document.getElementById('ticket-desc').value.trim();
+  const prioridade = document.getElementById('ticket-prio').value;
+  if (!assunto || !descricao) { toast('Preencha assunto e descrição.', 'error'); return; }
+  fetch('/professor/api/chamados', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ assunto, descricao, prioridade })
+  })
+    .then(r => r.json())
+    .then(res => {
+      if (res.ok) {
+        toast('Chamado enviado ao admin!');
+        closeModal('modalTicket');
+        document.getElementById('ticket-assunto').value = '';
+        document.getElementById('ticket-desc').value = '';
+        carregarTickets();
+      } else toast(res.erro || 'Erro.', 'error');
+    }).catch(() => toast('Falha de conexão.', 'error'));
+}
+
+// ── INIT ──────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  // Load badges silently
+  fetch('/professor/api/inbox').then(r=>r.json()).then(res => {
+    const n = (res.mensagens||[]).filter(m=>!m.lida).length;
+    const b = document.getElementById('badge-msgs');
+    const o = document.getElementById('ov-msgs');
+    if (n>0){b.textContent=n;b.style.display='inline';}
+    if(o) o.textContent = n;
+  }).catch(()=>{});
+  fetch('/professor/api/chamados').then(r=>r.json()).then(res => {
+    const n = (res.chamados||[]).filter(t=>t.status==='aberto').length;
+    const b = document.getElementById('badge-suporte');
+    const o = document.getElementById('ov-tickets');
+    if(n>0){b.textContent=n;b.style.display='inline';}
+    if(o) o.textContent = n;
+  }).catch(()=>{});
+});
+</script>
+{% endblock %}
